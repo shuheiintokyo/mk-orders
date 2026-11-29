@@ -1,0 +1,475 @@
+{
+ "id": "ep002",
+ "series": "Behind the Headlines",
+ "series_ja": "ニュースの裏側",
+ "number": 2,
+ "pillar": "Generative AI in practice",
+ "theme": "explainer",
+ "title": "Why AI tools have usage limits",
+ "title_ja": "AIツールに利用上限があるのはなぜ？",
+ "news": {
+  "headline": "OpenAI cuts GPT-6.2 usage: Astra hits limits 40% faster, Sol 25% faster",
+  "source": "Post by Tibo Sottiaux (OpenAI) on X",
+  "url": "https://twitter.com/thsottiaux/status/2125784147889393806",
+  "also": [
+   "OpenAI Help Center: Managing usage with GPT-6 Astra in Work and Codex (5-hour and weekly windows, credits, per-5h message estimates)",
+   "sovereignmagazine.com 2026-11-17: Sottiaux says the 5-hour limit 'allows us to smoothen the load on our compute'; reports shared ChatGPT/Codex token allowance from December",
+   "Vercel changelog 2026-11-25: Pro standard builds moved to usage-based billing",
+   "Microsoft AI 2026-11-18: MAI Code 2 and Code 2 Flash, low-cost coding models"
+  ],
+  "found_in": "News Watch · Topics · AIの利用上限と料金 · 2026-11-28"
+ },
+ "speakers": {
+  "A": {
+   "name": "Mia",
+   "role": "guide",
+   "voice": "af_heart",
+   "speed": 0.95,
+   "color": "#FF8A3D"
+  },
+  "B": {
+   "name": "Ken",
+   "role": "curious learner",
+   "voice": "am_michael",
+   "speed": 0.98,
+   "color": "#C04BD8"
+  }
+ },
+ "scenes": [
+  {
+   "kind": "headline",
+   "chapter": "News",
+   "kicker": "This week's update · 今週のアップデート",
+   "headline": "GPT-6.2 users may hit their usage limits sooner",
+   "headline_ja": "GPT-6.2、利用上限に早く達する可能性",
+   "twist": "…so why is there a limit at all?",
+   "twist_ja": "…そもそも、なぜ上限があるの？",
+   "twist_at": 3,
+   "source": "Source: post by an OpenAI team lead on X, Nov 2026 (single source)",
+   "lines": [
+    {
+     "sp": "A",
+     "en": "This month, an OpenAI team lead posted that people using the new GPT-6.2 models would reach their usage limits sooner, up to forty percent faster for the biggest one.",
+     "ja": "OpenAIの担当者が、GPT-6.2では利用上限に早く達する（最上位モデルで最大40%）と投稿しました。"
+    },
+    {
+     "sp": "B",
+     "en": "Wait. Same plan, same price, but less use?",
+     "ja": "同じプランで同じ料金なのに、使える量が減るんですか？"
+    },
+    {
+     "sp": "A",
+     "en": "For heavy users, most likely yes. And almost every AI tool has limits like this.",
+     "ja": "ヘビーユーザーには、おそらくそうです。そして、ほとんどのAIツールに同じような上限があります。"
+    },
+    {
+     "sp": "B",
+     "en": "So why do AI tools have usage limits at all?",
+     "ja": "そもそも、AIツールに利用上限があるのはなぜ？"
+    }
+   ]
+  },
+  {
+   "kind": "title",
+   "chapter": "Intro",
+   "lines": [
+    {
+     "sp": "A",
+     "en": "Welcome to Behind the Headlines. One news story, and the idea behind it, in about four minutes.",
+     "ja": "「ニュースの裏側」へようこそ。ひとつのニュースと、その裏にある考え方を約4分で。"
+    }
+   ]
+  },
+  {
+   "kind": "demand",
+   "chapter": "The problem",
+   "badge": "model",
+   "heading": "Every answer uses real chips",
+   "heading_ja": "答えるたびに、本物のチップが動く",
+   "one_at": 1,
+   "day_at": 2,
+   "cap_at": 3,
+   "peak_at": 4,
+   "caption": "Peak hour = *lunch rush* at a ramen shop",
+   "caption_ja": "ピーク＝昼どきのラーメン屋",
+   "caption_at": 5,
+   "lines": [
+    {
+     "sp": "B",
+     "en": "Start simple. Why can't they just let everyone use it as much as they like?",
+     "ja": "まず基本から。なぜ好きなだけ使わせてくれないんですか？"
+    },
+    {
+     "sp": "A",
+     "en": "Because every answer is real work. Your question runs on a GPU, a powerful chip, for a few seconds.",
+     "ja": "答えはひとつひとつが本物の仕事。質問は数秒間、GPUという強力なチップで処理されます。"
+    },
+    {
+     "sp": "A",
+     "en": "Now add millions of people. Use climbs during the day and peaks at the busiest hours.",
+     "ja": "それが何百万人分。利用は日中に増え、いちばん混む時間にピークを迎えます。"
+    },
+    {
+     "sp": "A",
+     "en": "But the number of GPUs is fixed. New ones take months to build and install.",
+     "ja": "でもGPUの数は決まっています。新しく作って設置するには何か月もかかります。"
+    },
+    {
+     "sp": "B",
+     "en": "So at the peak, there just aren't enough chips.",
+     "ja": "つまりピーク時には、チップが足りないんですね。"
+    },
+    {
+     "sp": "A",
+     "en": "Exactly. Without limits, everyone would wait in line, like a ramen shop at lunchtime.",
+     "ja": "その通り。上限がなければ、昼どきのラーメン屋のように全員が行列に並ぶことになります。"
+    }
+   ]
+  },
+  {
+   "kind": "meter",
+   "chapter": "How limits work",
+   "badge": "real",
+   "heading": "Two meters: five hours and one week",
+   "heading_ja": "2つのメーター：5時間と1週間",
+   "fill_at": 2,
+   "cap_at": 3,
+   "caption": "Both meters need *room left*",
+   "caption_ja": "両方に余裕が必要",
+   "caption_at": 4,
+   "meters": [
+    {
+     "label": "5-hour",
+     "label_ja": "5時間",
+     "rate": 1.0
+    },
+    {
+     "label": "Weekly",
+     "label_ja": "1週間",
+     "rate": 0.42
+    }
+   ],
+   "lines": [
+    {
+     "sp": "B",
+     "en": "So how does a limit actually work?",
+     "ja": "では、上限は実際どう働くんですか？"
+    },
+    {
+     "sp": "A",
+     "en": "OpenAI's help page describes two meters. One counts your use over five hours, the other over a week.",
+     "ja": "OpenAIのヘルプによると、メーターは2つ。5時間ごとと、1週間ごとの利用量です。"
+    },
+    {
+     "sp": "A",
+     "en": "Each message fills them a little. Bigger, harder questions fill them faster.",
+     "ja": "メッセージごとに少しずつたまり、大きく難しい質問ほど早くたまります。"
+    },
+    {
+     "sp": "A",
+     "en": "When either one is full, you wait for it to reset, or pay extra with credits.",
+     "ja": "どちらかが満タンになると、リセットを待つか、クレジットで追加料金を払います。"
+    },
+    {
+     "sp": "B",
+     "en": "So the five-hour meter stops a burst, and the weekly one stops all-day, every-day use.",
+     "ja": "5時間の方は短時間の使いすぎ、週の方は毎日ずっと使い続けるのを防ぐんですね。"
+    }
+   ]
+  },
+  {
+   "kind": "bars",
+   "chapter": "Model size",
+   "badge": "real",
+   "heading": "Bigger model, fewer messages",
+   "heading_ja": "大きなモデルほど、使える回数は少ない",
+   "unit": "messages per 5 hours · 5時間あたりの回数",
+   "max": 170,
+   "bars": [
+    {
+     "label": "Astra (big)",
+     "label_ja": "大型",
+     "lo": 5,
+     "hi": 45,
+     "red": true,
+     "at": 2
+    },
+    {
+     "label": "Sol (light)",
+     "label_ja": "軽量",
+     "lo": 15,
+     "hi": 160,
+     "at": 3
+    }
+   ],
+   "span": "≈ 3×",
+   "span_at": 4,
+   "note": "OpenAI Help Center estimates, Plus plan (GPT-6 Astra, GPT-6.1 Sol)",
+   "caption": "Same meter, *about 3× more* with the small model",
+   "caption_ja": "同じメーターで、小型は約3倍",
+   "caption_at": 4,
+   "lines": [
+    {
+     "sp": "B",
+     "en": "Does it matter which model I pick?",
+     "ja": "どのモデルを選ぶかで違いはありますか？"
+    },
+    {
+     "sp": "A",
+     "en": "A lot. Big models use more chips for longer, so each message costs more.",
+     "ja": "大きく違います。大きなモデルは多くのチップを長く使うので、1回あたりの消費が大きいんです。"
+    },
+    {
+     "sp": "A",
+     "en": "OpenAI's own estimate for the Plus plan, on the earlier versions: the big Astra model, about five to forty-five messages every five hours.",
+     "ja": "OpenAIの目安（旧バージョン・Plusプラン）では、大型のAstraは5時間に約5〜45回。"
+    },
+    {
+     "sp": "A",
+     "en": "The lighter Sol model, about fifteen to a hundred and sixty. Roughly three times more.",
+     "ja": "軽いSolは約15〜160回。およそ3倍です。"
+    },
+    {
+     "sp": "B",
+     "en": "Like a sports car and a scooter on the same tank of fuel.",
+     "ja": "同じ燃料で走る、スポーツカーとスクーターの差ですね。"
+    }
+   ]
+  },
+  {
+   "kind": "demand",
+   "chapter": "Why tighter now?",
+   "badge": "model",
+   "heading": "A limit spreads out the peak",
+   "heading_ja": "上限はピークをならす",
+   "day_at": 0,
+   "cap_at": 0,
+   "peak_at": 1,
+   "smooth_at": 3,
+   "caption": "A limit is a *queue manager*",
+   "caption_ja": "上限＝行列の整理係",
+   "caption_at": 4,
+   "lines": [
+    {
+     "sp": "B",
+     "en": "So back to the news. Why make the limits tighter now?",
+     "ja": "ニュースに戻ると、なぜ今、上限を厳しくしたんですか？"
+    },
+    {
+     "sp": "A",
+     "en": "New models are popular, and a GPT-6.2 answer can take a lot of computing. The chips didn't double overnight.",
+     "ja": "新モデルは人気で、GPT-6.2の回答は計算量が多いこともあります。チップは一晩では倍になりません。"
+    },
+    {
+     "sp": "A",
+     "en": "The same team lead has said the five-hour limit helps smooth the load on their computers.",
+     "ja": "同じ担当者は、5時間の上限は計算機の負荷をならすためだと説明しています。"
+    },
+    {
+     "sp": "A",
+     "en": "A limit takes the peak and spreads it out, so everyone gets a fair and fast share.",
+     "ja": "上限はピークを削って分散させ、みんなが公平に、速く使えるようにします。"
+    },
+    {
+     "sp": "B",
+     "en": "So a limit isn't a punishment. It's a queue manager.",
+     "ja": "つまり上限は罰ではなく、行列の整理係なんですね。"
+    }
+   ]
+  },
+  {
+   "kind": "cards",
+   "chapter": "For makers",
+   "heading": "For makers: spend the meter wisely",
+   "heading_ja": "つくる人へ：メーターを上手に使う",
+   "cards": [
+    {
+     "icon": "pen",
+     "title": "Small jobs",
+     "title_ja": "小さな仕事",
+     "body": "Small model: drafts, notes.",
+     "body_ja": "小型モデルで下書き・説明文",
+     "at": 1
+    },
+    {
+     "icon": "cube",
+     "title": "Hard problems",
+     "title_ja": "難しい問題",
+     "body": "Big model: tricky design checks.",
+     "body_ja": "大型モデルで設計チェック",
+     "at": 2
+    },
+    {
+     "icon": "eye",
+     "title": "Check first",
+     "title_ja": "先に確認",
+     "body": "Look at the meter before a big job.",
+     "body_ja": "大きな作業の前にメーターを見る",
+     "at": 3
+    }
+   ],
+   "footer": "Like checking the resin before a long print",
+   "footer_at": 4,
+   "lines": [
+    {
+     "sp": "B",
+     "en": "What does this mean for a small shop like ours?",
+     "ja": "私たちのような小さな工房には、どう関係しますか？"
+    },
+    {
+     "sp": "A",
+     "en": "Use the small model for small jobs, like the first draft of a quote or a product note.",
+     "ja": "小さな仕事には小さなモデルを。見積もりの下書きや商品説明などです。"
+    },
+    {
+     "sp": "A",
+     "en": "Save the big model for hard problems, like checking a tricky design.",
+     "ja": "大きなモデルは、難しい設計のチェックなど、難問のためにとっておきます。"
+    },
+    {
+     "sp": "A",
+     "en": "And check your meter before a big job, so you don't hit the cap halfway.",
+     "ja": "大きな作業の前にメーターを確認すれば、途中で上限に達しません。"
+    },
+    {
+     "sp": "B",
+     "en": "Like checking the resin tank before a long print.",
+     "ja": "長いプリントの前に、レジンの残りを確かめるのと同じですね。"
+    }
+   ]
+  },
+  {
+   "kind": "cards",
+   "chapter": "What's next",
+   "heading": "Three things to watch",
+   "heading_ja": "次に注目すべき3つのこと",
+   "numbered": true,
+   "cards": [
+    {
+     "icon": "calendar",
+     "title": "Pay as you go",
+     "title_ja": "従量課金",
+     "body": "Pay for what you use.",
+     "body_ja": "使った分だけ支払う",
+     "at": 1
+    },
+    {
+     "icon": "spark",
+     "title": "Cheaper small models",
+     "title_ja": "安い小型モデル",
+     "body": "More work per meter.",
+     "body_ja": "同じメーターでより多く",
+     "at": 2
+    },
+    {
+     "icon": "gear",
+     "title": "One shared meter",
+     "title_ja": "共通のメーター",
+     "body": "One allowance across apps.",
+     "body_ja": "アプリをまたいで1つの枠",
+     "at": 3
+    }
+   ],
+   "lines": [
+    {
+     "sp": "B",
+     "en": "What should we watch next?",
+     "ja": "次に注目すべき点は？"
+    },
+    {
+     "sp": "A",
+     "en": "First, pay as you go. Vercel just moved some paid builds to usage-based billing, and AI tools are heading the same way.",
+     "ja": "ひとつ目は従量課金。Vercelも有料ビルドの一部を従量課金にしました。AIも同じ流れです。"
+    },
+    {
+     "sp": "A",
+     "en": "Second, cheaper small models. Microsoft just announced low-cost models for coding.",
+     "ja": "ふたつ目は安い小型モデル。Microsoftも低価格なコーディング用モデルを発表しました。"
+    },
+    {
+     "sp": "A",
+     "en": "Third, one shared meter. There are reports that ChatGPT and Codex will share one allowance from December.",
+     "ja": "みっつ目は共通メーター。12月からChatGPTとCodexが利用枠を共有するとの報道があります。"
+    }
+   ]
+  },
+  {
+   "kind": "cards",
+   "chapter": "Recap",
+   "heading": "Recap",
+   "heading_ja": "まとめ",
+   "numbered": true,
+   "cards": [
+    {
+     "icon": "server",
+     "title": "Chips are finite",
+     "title_ja": "チップには限りがある",
+     "body": "Every answer uses real GPUs.",
+     "body_ja": "答えには本物のGPUが必要",
+     "at": 1
+    },
+    {
+     "icon": "hand",
+     "title": "Limits share fairly",
+     "title_ja": "公平に分け合う",
+     "body": "They spread out the peak.",
+     "body_ja": "ピークをならす",
+     "at": 1
+    },
+    {
+     "icon": "gear",
+     "title": "Pick the right size",
+     "title_ja": "サイズを選ぶ",
+     "body": "Small model, longer meter.",
+     "body_ja": "小型ならメーターが長持ち",
+     "at": 1
+    }
+   ],
+   "lines": [
+    {
+     "sp": "B",
+     "en": "Quick recap?",
+     "ja": "まとめると？"
+    },
+    {
+     "sp": "A",
+     "en": "Every answer uses real chips. Limits share them fairly at busy times. And the right size of model makes your meter last.",
+     "ja": "答えには本物のチップが必要。上限は混雑時に公平に分けるため。合ったモデルならメーターは長持ちします。"
+    },
+    {
+     "sp": "B",
+     "en": "Right job, right model.",
+     "ja": "仕事に合ったモデルを、ですね。"
+    }
+   ]
+  },
+  {
+   "kind": "end",
+   "chapter": "End",
+   "next": "Next: how a resin printer turns light into solid parts",
+   "next_ja": "次回：レジンプリンターは光でどう形をつくる？",
+   "lines": [
+    {
+     "sp": "A",
+     "en": "That's Behind the Headlines, from MK Production Lab. Next time: how a resin printer turns light into solid parts.",
+     "ja": "MK Production Labの「ニュースの裏側」でした。次回は、レジンプリンターが光で形をつくるしくみです。"
+    }
+   ]
+  }
+ ],
+ "review": {
+  "status": "ready for Shuhei",
+  "notes": [
+   "Fact check: the hook (limits reached up to 40% faster on the biggest GPT-6.2 model) comes from one post on X by an OpenAI team lead (News Watch 2026-11-28); not confirmed on OpenAI's help pages, so the script says 'posted' and 'most likely', and the headline says 'may'.",
+   "Two meters (5-hour + weekly), credits, and the per-5-hour message estimates (Astra 5–45, Sol 15–160, Plus) are from the OpenAI Help Center page; it names earlier versions (GPT-6 Astra, GPT-6.1 Sol), so the line says 'on the earlier versions' and the bar chart shows a Real data badge plus a footnote.",
+   "'Smooth the load on our compute' is paraphrased from a quote in sovereignmagazine.com (2026-11-17). The shared ChatGPT/Codex allowance from December is single-source, so it is called 'reports'.",
+   "Vercel usage-based billing (changelog 2026-11-25) and Microsoft's low-cost coding models (2026-11-18) are from their own announcements.",
+   "The demand curve is labelled Model (illustrative shape), not real traffic data.",
+   "Beginner: GPU explained the first time; one analogy carries the episode (ramen-shop queue); the sports car/scooter line is Ken's aside.",
+   "Japanese: all subtitles at most 60 characters; terms as in Japanese tech media (従量課金, 利用枠, クレジット).",
+   "Rights: no outside images, logos or quoted text on screen; company names are plain text; the end card says the voices are synthetic.",
+   "Fairness: no attack on OpenAI; limits are explained as sharing, and Ken voices the viewer's frustration. No financial advice.",
+   "Viewer: the first 20 s ask 'same price, less use?'; about 540 words, about 4 minutes."
+  ]
+ }
+}
