@@ -25,6 +25,19 @@ This folder is not part of the website. `.vercelignore` keeps it out of deploys.
    ```
 
    The first run downloads the Kokoro voice model (~350 MB, Apache-2.0) into `.models/`.
+   News-show format (studio with anchors + the same slides), used from episode 2 on:
+
+   ```bash
+   npm i --no-save --prefix . three@0.170.0        # one time, next to playwright
+   python3 pipeline/show.py episodes/ep001-mcp     # decides studio shot vs slide for each line
+   node pipeline/show.js episodes/ep001-mcp        # renders out/show.mp4 (~15 min in the cloud)
+   ```
+
+   `show.py` follows simple broadcast rules: headline promo, logo sting, an anchor on camera
+   to open each segment, explanation as voice-over on the slide, short reactions back at the
+   desk, closing wide shot with the next-episode card. `studio.html` draws the set and the
+   two vector anchors; only their mouths follow the voice, every other move is a smooth curve.
+
 4. **Outputs** in `episodes/<ep>/out/`: `video.mp4`, `thumbnail.png`, `en.srt`
    (upload as English captions), `ja.srt` (Japanese text, already in the picture).
 5. **Shuhei approves**, then uploads (description must name the sources and say
