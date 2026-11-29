@@ -94,145 +94,164 @@ lx.fillText('MK  BEHIND THE HEADLINES'.slice(0,2),256,84);
 const lt=new THREE.CanvasTexture(lc); lt.colorSpace=THREE.SRGBColorSpace;
 add(new THREE.PlaneGeometry(1.1,.34),new THREE.MeshBasicMaterial({map:lt}),[0,.72,1.27],[0,0,0],false);
 
-// --- anchors: anime-style toon characters built from simple shapes (not modelled on any real person) ---
-const GRAD=(()=>{const d=new Uint8Array([150,150,150,255, 215,215,215,255, 255,255,255,255]); const t=new THREE.DataTexture(d,3,1); t.minFilter=t.magFilter=THREE.NearestFilter; t.needsUpdate=true; return t;})();
-const T=(c,o={})=>new THREE.MeshToonMaterial({color:c,gradientMap:GRAD,...o});
-const INK=new THREE.MeshBasicMaterial({color:0x241a2a,side:THREE.BackSide});
-// hash-based pseudo random, deterministic per time slot
+// --- anchors: layered vector characters (drawn with curves on a canvas, placed as cut-outs in the 3D set).
+// Every movement is a smooth curve of time; only the mouth listens to the voice. Not modelled on any real person.
+const CW=1024, CH=1280;
+const sstep=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
 const hash=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453; return x-Math.floor(x);};
-function anchor(o){
-  const g=new THREE.Group(); S.add(g); g.position.set(...o.pos);
-  const skin=T(o.skin), suit=T(o.suit), hair=T(o.hair), shirt=T(o.shirt);
-  const part=(geo,mat,p,r=[0,0,0],s=[1,1,1],parent=g,line=.025)=>{const m=new THREE.Mesh(geo,mat);m.position.set(...p);m.rotation.set(...r);m.scale.set(...s);m.castShadow=true;m.receiveShadow=true;parent.add(m);
-    if(line){const h=new THREE.Mesh(geo,INK);h.scale.setScalar(1+line/ (geo.boundingSphere||(geo.computeBoundingSphere(),geo.boundingSphere)).radius);m.add(h);} return m;};
-  const body=new THREE.Group(); g.add(body);
-  part(new THREE.CapsuleGeometry(.36,.6,8,24),suit,[0,1.25,0],[0,0,0],[1.3,1,.72],body);
-  // shirt V and lapels
-  part(new THREE.ConeGeometry(.15,.4,24),shirt,[0,1.68,.26],[Math.PI,0,0],[1,1,.3],body,0);
-  if(o.tie) part(new THREE.BoxGeometry(.075,.34,.03),T(o.tie),[0,1.6,.29],[0,0,0],[1,1,1],body,0);
-  if(o.necklace) part(new THREE.TorusGeometry(.12,.012,8,32,Math.PI),T(0xffe7a0),[0,1.82,.2],[0,0,Math.PI],[1,.9,1],body,0);
-  const neck=part(new THREE.CylinderGeometry(.11,.12,.26,24),skin,[0,1.9,0],[0,0,0],[1,1,1],body,.012);
-  // arms with shoulder pivots so the hands can gesture
-  const arms=[-1,1].map(s=>{const sh=new THREE.Group(); sh.position.set(s*.47,1.62,.02); body.add(sh);
-    part(new THREE.CapsuleGeometry(.11,.42,6,16),suit,[0,-.28,0],[0,0,0],[1,1,1],sh);
-    const el=new THREE.Group(); el.position.set(0,-.55,0); sh.add(el);
-    part(new THREE.CapsuleGeometry(.1,.36,6,16),suit,[0,0,.24],[Math.PI/2,0,0],[1,1,1],el);
-    part(new THREE.SphereGeometry(.085,16,12),skin,[0,0,.5],[0,0,0],[1,.8,1.15],el,.012);
-    sh.rotation.set(-.15,0,s*.12); el.rotation.set(0,s*-.35,0); return {sh,el,s};});
-  // head: skull (toon sphere) + face decal (drawn each frame on a canvas)
-  const head=new THREE.Group(); head.position.set(0,2.3,0); body.add(head);
-  const skull=new THREE.Group(); skull.scale.set(.94,1.02,.92); head.add(skull);
-  part(new THREE.SphereGeometry(.34,40,30),skin,[0,0,0],[0,0,0],[1,1,1],skull,.018);
-  for(const s of [-1,1]) part(new THREE.SphereGeometry(.06,12,10),skin,[s*.32,-.02,-.02],[0,0,0],[.5,1,.8],skull,.01); // ears
-  const fc=document.createElement('canvas'); fc.width=1024; fc.height=740; const fx=fc.getContext('2d');
-  const ft=new THREE.CanvasTexture(fc); ft.colorSpace=THREE.SRGBColorSpace; ft.anisotropy=4;
-  const face=new THREE.Mesh(new THREE.SphereGeometry(.343,48,32,Math.PI/2-.9,1.8,.95,1.3),new THREE.MeshBasicMaterial({map:ft,transparent:true,depthWrite:false})); skull.add(face);
-  o.hairFn(part,hair,skull);
-  return {g,body,head,arms,fx,ft,o,base:o.pos.slice()};
+const INKC='#2a1c2c';
+function makeAnchor(o){
+  const c=document.createElement('canvas'); c.width=CW; c.height=CH; const x=c.getContext('2d');
+  const tex=new THREE.CanvasTexture(c); tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=8;
+  const w=1.5, h=w*CH/CW;
+  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,transparent:true,alphaTest:.02}));
+  mesh.position.set(o.x,.9+h/2,.08); S.add(mesh);
+  return {o,c,x,tex,mesh};
 }
-// face painter: big anime eyes with highlights, brows, small nose, mouth shape from the voice
-function paintFace(a,st){
-  const x=a.fx, o=a.o; x.clearRect(0,0,1024,740);
-  const cx=512, ey=390, dx=205;
-  // cheeks
-  x.fillStyle='rgba(255,120,130,.28)'; for(const s of [-1,1]){x.beginPath();x.ellipse(cx+s*300,505,70,34,0,0,7);x.fill();}
+// small path helpers
+function P(x,pts,close=true){ x.beginPath(); x.moveTo(pts[0][0],pts[0][1]); for(let i=1;i<pts.length;i++){const p=pts[i]; if(p.length===2) x.lineTo(p[0],p[1]); else if(p.length===4) x.quadraticCurveTo(p[0],p[1],p[2],p[3]); else x.bezierCurveTo(p[0],p[1],p[2],p[3],p[4],p[5]);} if(close) x.closePath(); }
+function fillInk(x,fill,lw=7){ x.fillStyle=fill; x.fill(); x.lineJoin='round'; x.lineCap='round'; x.strokeStyle=INKC; x.lineWidth=lw; x.stroke(); }
+function shade(c,k){ const n=parseInt(c.slice(1),16); const f=v=>Math.max(0,Math.min(255,Math.round(v*k))); return '#'+((f(n>>16)<<16)|(f((n>>8)&255)<<8)|f(n&255)).toString(16).padStart(6,'0'); }
+
+const me_sh=st=>st.lift||0;
+function drawAnchor(a,st){
+  const {x,o}=a; x.clearRect(0,0,CW,CH);
+  const yaw=st.yaw, f=yaw*34;                 // horizontal parallax for face features
+  const bx=512, by=st.breath*4;               // body offset (breathing)
+  const hx=512+yaw*10, hy=372+by*.6+st.nod*5; // head centre
+  const rx=176, ry=200;
+  // ---------- back hair ----------
+  x.save(); x.translate(hx-f*.35,hy); x.rotate(st.roll);
+  if(o.longHair){ P(x,[[-rx-34,-40],[-rx-60,-ry-40,rx+60,-ry-40,rx+34,-40],[rx+60,120,rx+70,300,rx+30,400],[0,420,-rx-30,400],[-rx-70,300,-rx-60,120,-rx-34,-40]]); fillInk(x,shade(o.hair,.8)); }
+  else { P(x,[[-rx-20,10],[-rx-40,-ry-50,rx+40,-ry-50,rx+20,10],[rx+10,80,-rx-10,80,-rx-20,10]]); fillInk(x,shade(o.hair,.8)); }
+  x.restore();
+  // ---------- body ----------
+  x.save(); x.translate(bx,by);
+  const sh=280+st.breath*3+me_sh(st);
+  P(x,[[-70,560],[-160,600,-sh,640,-sh+10,760],[-sh-20,900,-sh-30,1100,-sh-20,1280],[sh+20,1280],[sh+30,1100,sh+20,900,sh-10,760],[sh,640,160,600,70,560]]); fillInk(x,o.suit,8);
+  // cel shadow on the far side of the jacket
+  x.save(); x.clip(); P(x,[[120,560],[300,600],[330,1280],[180,1280],[200,900,170,700,120,560]]); x.fillStyle=shade(o.suit,.82); x.fill(); x.restore();
+  // shirt / blouse V and lapels
+  P(x,[[-74,566],[0,800],[74,566]]); fillInk(x,o.shirt,6);
+  P(x,[[-74,566],[-130,640,-120,760,-40,880],[0,800]]); fillInk(x,shade(o.suit,.9),6);
+  P(x,[[74,566],[130,640,120,760,40,880],[0,800]]); fillInk(x,shade(o.suit,.9),6);
+  if(o.tie){ P(x,[[-18,640],[18,640],[30,780],[0,830],[-30,780]]); fillInk(x,o.tie,5); P(x,[[-22,600],[22,600],[18,644],[-18,644]]); fillInk(x,shade(o.tie,.85),5); }
+  if(o.necklace){ x.strokeStyle='#f6d27a'; x.lineWidth=6; x.beginPath(); x.moveTo(-60,590); x.quadraticCurveTo(0,690,60,590); x.stroke(); x.fillStyle='#f6d27a'; x.beginPath(); x.arc(0,668,10,0,7); x.fill(); }
+  x.restore();
+  // ---------- neck ----------
+  x.save(); x.translate(512+yaw*4,by);
+  P(x,[[-48,470],[-50,540,-62,575,-70,580],[0,610,70,580],[62,575,50,540,48,470]]); fillInk(x,o.skin,6);
+  P(x,[[-48,470],[0,540,48,470],[48,500],[0,560,-48,500]]); x.fillStyle=shade(o.skin,.86); x.fill();
+  x.restore();
+  // ---------- head ----------
+  x.save(); x.translate(hx,hy); x.rotate(st.roll);
+  // ears
+  for(const s of [-1,1]){ x.beginPath(); x.ellipse(s*(rx-4)-f*.4,30,24,40,0,0,7); fillInk(x,o.skin,6); }
+  // face outline (rounded anime jaw, chin follows the turn)
+  const cx=f*.9, k1=1-yaw*.06, k2=1+yaw*.06;
+  P(x,[[-rx*k1,-60],[-rx*k1,-ry*1.15,rx*k2,-ry*1.15,rx*k2,-60],[rx*k2,70,rx*.72*k2,150,cx+46,ry-16],[cx,ry+4,cx-46,ry-16],[-rx*.72*k1,150,-rx*k1,70,-rx*k1,-60]]);
+  fillInk(x,o.skin,7);
+  // cel shadow under the fringe and on the far cheek
+  x.save(); x.clip(); x.fillStyle=shade(o.skin,.9);
+  P(x,[[-rx-10,-ry],[rx+10,-ry],[rx+10,-40],[rx*.4,-20,-rx*.4,-30,-rx-10,-50]]); x.fill();
+  x.globalAlpha=.6; x.beginPath(); x.ellipse((yaw>0?-1:1)*rx*1.05,60,60,200,0,0,7); x.fill(); x.globalAlpha=1; x.restore();
+  // blush
+  x.fillStyle='rgba(255,120,130,.3)'; for(const s of [-1,1]){ x.beginPath(); x.ellipse(s*112+f,100,40,18,0,0,7); x.fill(); }
+  // eyes
   for(const s of [-1,1]){
-    const ex=cx+s*dx, open=st.blink; // 1 open .. 0 closed
-    const h=o.eyeH*open, w=o.eyeW;
-    if(open>.12){
-      x.save(); x.beginPath(); x.ellipse(ex,ey,w,h,0,0,7); x.clip();
-      x.fillStyle='#fff'; x.fillRect(ex-w,ey-h,2*w,2*h);
-      const ix=ex+st.gx*22, iy=ey+st.gy*14+6;
+    const ex=s*82+f*(1+s*yaw*.15), ey=36, w=o.eyeW*(1-s*yaw*.12), eh=o.eyeH*st.blink;
+    if(st.blink>.15){
+      x.save(); x.beginPath(); x.ellipse(ex,ey,w,eh,0,0,7); x.clip();
+      x.fillStyle='#fff'; x.fillRect(ex-w,ey-eh,2*w,2*eh);
+      const ix=ex+st.gx*w*.28, iy=ey+st.gy*eh*.2+4;
       const ig=x.createLinearGradient(0,iy-o.eyeH,0,iy+o.eyeH); ig.addColorStop(0,o.iris[0]); ig.addColorStop(1,o.iris[1]);
-      x.fillStyle=ig; x.beginPath(); x.ellipse(ix,iy,w*.78,o.eyeH*.92,0,0,7); x.fill();
-      x.fillStyle='#1b1022'; x.beginPath(); x.ellipse(ix,iy+4,w*.36,o.eyeH*.45,0,0,7); x.fill();
-      x.fillStyle='#fff'; x.beginPath(); x.ellipse(ix-w*.3,iy-o.eyeH*.38,w*.22,o.eyeH*.18,-.4,0,7); x.fill();
-      x.globalAlpha=.8; x.beginPath(); x.arc(ix+w*.3,iy+o.eyeH*.35,w*.1,0,7); x.fill(); x.globalAlpha=1;
+      x.fillStyle=ig; x.beginPath(); x.ellipse(ix,iy,w*.8,o.eyeH*.9,0,0,7); x.fill();
+      x.fillStyle='#1b1022'; x.beginPath(); x.ellipse(ix,iy+3,w*.36,o.eyeH*.44,0,0,7); x.fill();
+      x.fillStyle='#fff'; x.beginPath(); x.ellipse(ix-w*.32,iy-o.eyeH*.36,w*.24,o.eyeH*.18,-.4,0,7); x.fill();
+      x.globalAlpha=.85; x.beginPath(); x.arc(ix+w*.3,iy+o.eyeH*.36,w*.1,0,7); x.fill(); x.globalAlpha=1;
       x.restore();
     }
-    // upper lash line follows the lid
-    x.strokeStyle='#22151f'; x.lineCap='round'; x.lineWidth=16;
-    x.beginPath(); x.ellipse(ex,ey,w+6,Math.max(h,6)+4,0,Math.PI*1.08,Math.PI*1.92); x.stroke();
-    if(o.lashes){x.lineWidth=10; x.beginPath(); x.moveTo(ex+s*(w+2),ey-Math.max(h,6)*.5); x.lineTo(ex+s*(w+26),ey-Math.max(h,6)*.5-18); x.stroke();}
-    if(open<=.12){x.lineWidth=12; x.beginPath(); x.ellipse(ex,ey-4,w,14,0,.15,Math.PI-.15); x.stroke();}
-    // brow (raises a little when talking or surprised)
-    x.strokeStyle=o.brow; x.lineWidth=o.browW; const by=ey-o.eyeH-34-st.brow*16;
-    x.beginPath(); x.moveTo(ex-s*w*.9,by+8); x.quadraticCurveTo(ex,by-10,ex+s*w*.9,by+4+s*0); x.stroke();
+    x.strokeStyle=INKC; x.lineCap='round'; x.lineWidth=11;
+    const lid=Math.max(eh,5);
+    x.beginPath(); x.ellipse(ex,ey,w+4,lid+3,0,Math.PI*1.06,Math.PI*1.94); x.stroke();
+    if(o.lashes){ x.lineWidth=7; x.beginPath(); x.moveTo(ex+s*(w+1),ey-lid*.45); x.quadraticCurveTo(ex+s*(w+14),ey-lid*.6-4,ex+s*(w+22),ey-lid*.6-14); x.stroke(); }
+    if(st.blink<=.15){ x.lineWidth=8; x.beginPath(); x.ellipse(ex,ey-2,w*.9,10,0,.2,Math.PI-.2); x.stroke(); }
+    x.strokeStyle=o.brow; x.lineWidth=o.browW; const byy=ey-o.eyeH-26-st.brow*8;
+    x.beginPath(); x.moveTo(ex-s*w*.85,byy+6); x.quadraticCurveTo(ex,byy-8,ex+s*w*.9,byy+2); x.stroke();
   }
-  // nose
-  x.strokeStyle='rgba(150,80,70,.75)'; x.lineWidth=6; x.beginPath(); x.moveTo(cx+4,500); x.lineTo(cx-8,525); x.stroke();
-  // mouth: closed smile .. open rounded shape
-  const m=st.mouth, mw=44+34*st.wide, mh=8+80*m, my=600;
-  if(m<.06){ x.strokeStyle='#7a2c3a'; x.lineWidth=8; x.beginPath(); x.moveTo(cx-34,my-4); x.quadraticCurveTo(cx,my+12+st.smile*8,cx+34,my-4); x.stroke(); }
-  else { x.fillStyle='#6b1e30'; x.beginPath(); x.moveTo(cx-mw,my-6); x.quadraticCurveTo(cx,my-14,cx+mw,my-6); x.quadraticCurveTo(cx+mw*.8,my+mh,cx,my+mh); x.quadraticCurveTo(cx-mw*.8,my+mh,cx-mw,my-6); x.fill();
-    x.fillStyle='#e8737f'; x.beginPath(); x.ellipse(cx,my+mh*.72,mw*.5,mh*.22,0,0,7); x.fill();
-    x.strokeStyle='#4a1422'; x.lineWidth=5; x.stroke(); }
-  a.ft.needsUpdate=true;
+  // nose and mouth
+  x.strokeStyle=shade(o.skin,.65); x.lineWidth=5; x.beginPath(); x.moveTo(f*1.15+3,92); x.lineTo(f*1.15-5,108); x.stroke();
+  const m=st.mouth, mx=f*1.05, my=148, mw=22+12*st.wide, mh=4+44*m;
+  if(m<.05){ x.strokeStyle='#7a2c3a'; x.lineWidth=6; x.beginPath(); x.moveTo(mx-18,my-2); x.quadraticCurveTo(mx,my+8,mx+18,my-2); x.stroke(); }
+  else { P(x,[[mx-mw,my-4],[mx,my-9,mx+mw,my-4],[mx+mw*.8,my+mh,mx,my+mh],[mx-mw*.8,my+mh,mx-mw,my-4]]); fillInk(x,'#6b1e30',4);
+    x.save(); x.clip(); x.fillStyle='#e8737f'; x.beginPath(); x.ellipse(mx,my+mh*.85,mw*.6,mh*.35,0,0,7); x.fill(); x.restore(); }
+  // front hair: cap with a fringe of pointed locks
+  const hf=f*.75;
+  const locks=o.locks, n=locks.length;
+  const pts=[[-rx-22+hf*.3,30],[-rx-30+hf*.3,-ry-70,rx+30+hf*.3,-ry-70,rx+22+hf*.3,30]];
+  for(let i=0;i<n;i++){ const L=locks[i]; const xx=rx+10-(i+1)*(2*rx+20)/(n+1)+hf; pts.push([xx+L[1]+10,-60,xx+L[1],L[0]]); pts.push([xx-10,-50,xx-(2*rx+20)/(n+1)/2+hf*.0,-82]); }
+  pts.push([-rx-10+hf,-60,-rx-22+hf*.3,30]);
+  P(x,pts); fillInk(x,o.hair,7);
+  // hair highlight ring
+  x.strokeStyle=shade(o.hair,1.35); x.lineWidth=12; x.beginPath(); x.ellipse(hf*.6,-ry+80,rx*.6,36,0,Math.PI*1.15,Math.PI*1.85); x.stroke();
+  if(o.longHair){ // side locks framing the face
+    for(const s of [-1,1]){ const sx=s*(rx+8)+hf*.5;
+      P(x,[[sx-s*30,-40],[sx+s*14,80,sx+s*10,220,sx+s*4,330],[sx-s*20,250,sx-s*40,120,sx-s*30,-40]]); fillInk(x,o.hair,6); }
+  } else {
+    for(const s of [-1,1]){ const sx=s*(rx+4)+hf*.4; P(x,[[sx-s*22,-30],[sx+s*6,20,sx+s*4,60,sx-s*4,80],[sx-s*20,40,sx-s*30,0,sx-s*22,-30]]); fillInk(x,o.hair,6); }
+    if(o.spikes) for(const s of o.spikes){ P(x,[[s[0]-30+hf*.4,-ry+20],[s[0]+s[1]+hf*.4,-ry-30],[s[0]+30+hf*.4,-ry+16]]); fillInk(x,o.hair,6); }
+  }
+  x.restore();
+  a.tex.needsUpdate=true;
 }
-const mia=anchor({pos:[-1.05,-.15,.05],skin:0xf3c2a2,suit:0xEE6E58,shirt:0xfff7ef,hair:0x5a3328,necklace:true,
-  eyeW:105,eyeH:130,iris:['#7a3d2a','#e09a52'],lashes:true,brow:'#5a3328',browW:10,
-  hairFn:(p,m,h)=>{
-    const sh=new THREE.MeshToonMaterial({color:m.color,gradientMap:GRAD,side:THREE.DoubleSide});
-    p(new THREE.SphereGeometry(.37,32,24,0,Math.PI*2,0,Math.PI*.42),m,[0,.02,-.02],[-.45,0,0],[1.04,1.05,1.06],h,.016); // crown, tilted back
-    p(new THREE.SphereGeometry(.362,40,20,Math.PI/2-1.25,2.5,.2,1.12),sh,[0,0,0],[0,0,0],[1.03,1.03,1.05],h,0); // fringe down to the brows
-    for(let i=-2;i<=2;i++) p(new THREE.ConeGeometry(.07,.16,8),sh,[i*.1,.11-Math.abs(i)*.012,.33-Math.abs(i)*.04],[Math.PI-.25,0,i*.08],[1,1,.35],h,0);
-    for(const s of [-1,1]) p(new THREE.CapsuleGeometry(.085,.5,6,12),m,[s*.31,-.24,.04],[0.06,0,s*.08],[1,1,.6],h,.012);
-    p(new THREE.CapsuleGeometry(.31,.35,8,16),m,[0,-.2,-.15],[.12,0,0],[1.1,1,.65],h,.015);
-  }});
-const ken=anchor({pos:[1.05,-.15,.05],skin:0xe9b892,suit:0x26386b,shirt:0xf3f6fb,tie:0xFF8A3D,hair:0x2a2230,
-  eyeW:92,eyeH:108,iris:['#2c2a4a','#6f7fc0'],lashes:false,brow:'#2a2230',browW:16,
-  hairFn:(p,m,h)=>{
-    const sh=new THREE.MeshToonMaterial({color:m.color,gradientMap:GRAD,side:THREE.DoubleSide});
-    p(new THREE.SphereGeometry(.37,32,24,0,Math.PI*2,0,Math.PI*.46),m,[0,.03,-.03],[-.4,0,0],[1.04,1.05,1.06],h,.016);
-    p(new THREE.SphereGeometry(.36,40,20,Math.PI/2-1.3,2.6,.2,.98),sh,[0,0,0],[0,0,0],[1.04,1.04,1.06],h,0); // short fringe
-    for(let i=-2;i<=2;i++) p(new THREE.ConeGeometry(.09,.2,8),sh,[i*.1,.17-Math.abs(i)*.01,.3-Math.abs(i)*.045],[Math.PI-.5,0,.45+i*.04],[1,1,.35],h,0); // swept tips
-    for(let i=0;i<3;i++) p(new THREE.ConeGeometry(.11,.22,8),m,[-.14+i*.14,.36,-.04],[-.45,0,-.2+i*.2],[1,1,.6],h,0);
-  }});
-mia.g.rotation.y=.2; ken.g.rotation.y=-.2;
+const mia=makeAnchor({x:-1.05,skin:'#f8d6bf',suit:'#ef7a62',shirt:'#fff7ef',hair:'#8a4a32',longHair:true,necklace:true,lashes:true,
+  eyeW:46,eyeH:56,iris:['#6b341f','#e3a05a'],brow:'#6b3a28',browW:7,gestureSide:1,
+  locks:[[-8,-6],[0,-4],[8,0],[-2,2],[4,4],[-10,6]]});
+const ken=makeAnchor({x:1.05,skin:'#f2c9a6',suit:'#2b4a8f',shirt:'#f4f7fc',hair:'#2a2340',tie:'#ff8a3d',longHair:false,lashes:false,
+  eyeW:42,eyeH:48,iris:['#262a52','#7486c8'],brow:'#2a2340',browW:11,gestureSide:-1,
+  locks:[[-30,22],[-24,26],[-26,28],[-20,30],[-34,24]]});
 
 // --- lights: news-style plot. Two soft front lights at ~35° (5 and 7 o'clock) act as key+fill,
-// a backlight above and behind each anchor, background kept a little darker than the anchors ---
+// a backlight above and behind each anchor, background a little darker than the anchors ---
 S.add(new THREE.HemisphereLight(0xf3eeff,0x3a3046,.75));
-for(const s of [-1,1]){ const k=new THREE.SpotLight(0xfff4e6,95,40,.55,1); k.position.set(s*5,5.2,7.5); k.target.position.set(0,1.9,0); if(s<0) {k.castShadow=true; k.shadow.mapSize.set(1024,1024); k.shadow.bias=-.0005;} S.add(k,k.target); }
-for(const a of [mia,ken]){ const b=new THREE.SpotLight(0xe9f0ff,70,12,.45,.8); b.position.set(a.base[0]*.6,6.2,-3.2); b.target.position.set(a.base[0],2.2,0); S.add(b,b.target); }
+for(const s of [-1,1]){ const k=new THREE.SpotLight(0xfff4e6,95,40,.55,1); k.position.set(s*5,5.2,7.5); k.target.position.set(0,1.9,0); if(s<0){k.castShadow=true; k.shadow.mapSize.set(1024,1024); k.shadow.bias=-.0005;} S.add(k,k.target); }
+for(const x0 of [-1.05,1.05]){ const b=new THREE.SpotLight(0xe9f0ff,70,12,.45,.8); b.position.set(x0*.6,6.2,-3.2); b.target.position.set(x0,2.2,0); S.add(b,b.target); }
 const rimL=new THREE.PointLight(0xFF8A3D,22,10); rimL.position.set(-4,3,-2); S.add(rimL);
 const rimR=new THREE.PointLight(0xC04BD8,22,10); rimR.position.set(4,3,-2); S.add(rimR);
 const deskWash=new THREE.SpotLight(0xffffff,40,14,.6,1); deskWash.position.set(0,3,6); deskWash.target.position.set(0,.6,1); S.add(deskWash,deskWash.target);
 
-// --- motion helpers: everything is a function of time, smoothed by looking back a short window,
-// so any frame can be rendered on its own and movement still eases in and out ---
-const envAt=(id,t)=>{const f=Math.floor(t*TL.fps); return TL.mouth[id][f]||0;};
-const smoothBack=(fn,t,win=.35,n=10)=>{let s=0,w=0; for(let i=0;i<n;i++){const k=Math.exp(-i*3/n); s+=fn(t-i*win/n)*k; w+=k;} return s/w;};
-const talking=(id,t)=>smoothBack(tt=>envAt(id,tt)>.02?1:0,t,.6,12);
-function blinkAt(t,seed){ // irregular blinks every 2–5 s, sometimes a double blink, 150 ms each
-  let tb=0,i=0; let next=1+hash(seed)*2; while(next<t+.2&&i<40){ tb=next; next+=2+hash(seed+i*7.3)*3+(hash(seed+i*3.1)>.8?.0:0); i++; }
-  const d=t-tb; const dbl=hash(seed+i*5.7)>.82; const close=(u)=>u<0?1:u<.07?1-u/.07:u<.15?(u-.07)/.08:1;
-  return Math.min(close(d), dbl?close(d-.25):1);
+// --- motion: smooth curves of time. Who is speaking comes from the script timing (not the audio),
+// and changes blend over ~0.6 s with a smoothstep, so heads glide instead of twitching ---
+function speakState(id,t){ // 1 while this anchor has the line, 0 otherwise, eased at each change
+  const L=TL.lines; let v=0, prev=0;
+  for(const l of L){ const on=l.sp===id?1:0; const s=l.start-.15; if(t<s) break; const u=sstep((t-s)/.6); v=prev+(on-prev)*u; prev=on; }
+  return v;
 }
-function gazeAt(t,seed){ const k=Math.floor(t/1.3); const u=(t/1.3)-k; const e=u<.12?u/.12:1; // quick saccade, then hold
+function blinkAt(t,seed){ let tb=-9,i=0,next=1.2+hash(seed)*2; while(next<=t&&i<60){tb=next; next+=2.4+hash(seed+i*7.3)*2.8; i++;}
+  const d=t-tb; const lid=d<0||d>.22?1:.5+.5*Math.cos(Math.PI*2*Math.min(1,d/.22)); return Math.max(0,Math.min(1,lid)); }
+function gazeAt(t,seed){ const P=1.8, k=Math.floor(t/P), u=sstep(((t/P)-k)/.18);
   const a=[hash(seed+k)-.5,hash(seed+k+.5)-.5], b=[hash(seed+k-1)-.5,hash(seed+k-.5)-.5];
-  return [b[0]+(a[0]-b[0])*e, b[1]+(a[1]-b[1])*e]; }
+  return [b[0]+(a[0]-b[0])*u, b[1]+(a[1]-b[1])*u]; }
+const envAt=(id,t)=>TL.mouth[id][Math.floor(t*TL.fps)]||0;
+const mouthAt=(id,t)=>{let s=0,w=0; for(let i=-2;i<=2;i++){const k=Math.exp(-i*i/2.5); s+=envAt(id,t+i/TL.fps)*k; w+=k;} return s/w;};
 function animate(a,id,t,n){
-  const other=id==='A'?'B':'A';
-  const me=talking(id,t), them=talking(other,t);
-  const env=smoothBack(tt=>envAt(id,tt),t,.09,5); // ~40–80 ms attack/release on the mouth
-  const syl=Math.max(0,envAt(id,t)-smoothBack(tt=>envAt(id,tt),t,.25,8)); // syllable peaks
-  // breathing (~4 s), weight shift and sway
-  const br=Math.sin(2*Math.PI*t/(3.6+n*.5)+n);
-  a.body.position.y=.012*br; a.body.scale.set(1+.004*br,1+.006*br,1);
-  a.body.rotation.z=.015*Math.sin(t*.45+n*2)+.01*Math.sin(t*.27+n);
-  // head: face camera while talking, turn toward the partner while listening; nods on stressed syllables
-  const look=(id==='A'?1:-1)*.42*them*(1-me);
-  const nod=smoothBack(tt=>Math.max(0,envAt(id,tt)-smoothBack(q=>envAt(id,q),tt,.25,6)),t,.18,6);
-  a.head.rotation.y=look+.06*Math.sin(t*.6+n*3)+.04*me*Math.sin(t*1.7+n);
-  a.head.rotation.x=-.03+nod*.9+.025*Math.sin(t*.8+n)+.05*them*Math.max(0,Math.sin(t*2.2+n))*(hash(Math.floor(t/2)+n)>.5?1:0);
-  a.head.rotation.z=.035*Math.sin(t*.5+n*1.3)+(id==='A'?.04:-.03)*them;
-  // hands: open a little while explaining
-  a.arms.forEach(({sh,el,s},j)=>{ const g=me*(.5+.5*Math.sin(t*1.9+j*2+n))*(j===(id==='A'?1:0)?1:.4);
-    sh.rotation.x=-.15-.25*g; el.rotation.x=-.3*g-.08*Math.sin(t*3.1+j)*me; el.rotation.y=s*(-.35-.25*g); });
-  const gz=gazeAt(t,n*13+1); const toPartner=(id==='A'?1:-1)*them*(1-me);
-  paintFace(a,{blink:blinkAt(t,n*31+5),gx:gz[0]*.6*(1-them)+toPartner*.9,gy:gz[1]*.4,
-    mouth:Math.min(1,env*1.3),wide:.5+.5*Math.sin(t*9.7+n)*Math.min(1,env*2),brow:me*.4+syl*2,smile:1-me});
+  const other=id==='A'?'B':'A', side=id==='A'?1:-1;
+  const me=speakState(id,t), them=speakState(other,t);
+  const listen=them*(1-me);
+  const st={
+    breath:Math.sin(2*Math.PI*t/(4.2+n*.6)+n),
+    lift: me*4*Math.sin(t*.9+n*2),
+    yaw: side*.55*listen + .12*Math.sin(t*.35+n*2)*(1-listen),
+    roll: .025*Math.sin(t*.4+n*1.7) + side*.04*listen,
+    nod: me*Math.sin(t*1.1+n)*.8,
+    blink: blinkAt(t,n*31+5),
+    gx: (()=>{const g=gazeAt(t,n*13+1); return g[0]*.7*(1-listen)+side*.8*listen;})(),
+    gy: gazeAt(t,n*13+1)[1]*.4,
+    mouth: Math.min(1,mouthAt(id,t)*1.25),
+    wide: .5+.3*Math.sin(t*5.3+n),
+    brow: me*.5+.5*Math.sin(t*.6+n)*.4
+  };
+  drawAnchor(a,st);
 }
 
 // --- LED wall content ---
@@ -283,7 +302,7 @@ window.render=t=>{
   { const o=$('otsbox'); const v=t-l.start; o.style.opacity=l.shot==='ots'?ease(v*2.5):0; o.style.transform=`translateX(${(1-ease(v*2.5))*80}px)`; }
   // sting: a quick logo wipe over the crane move
   const st=$('sting'); if(l.shot==='sting'){ const v=t-l.start; const a=v<.4?v/.4:v>1.6?Math.max(0,1-(v-1.6)/.5):1;
-    st.style.opacity=a; st.innerHTML=`<div style="position:absolute;inset:0;display:grid;place-items:center"><div style="text-align:center;transform:scale(${.9+.1*ease(v)})"><div style="width:150px;height:150px;margin:0 auto;border-radius:40px;background:linear-gradient(135deg,#FFC23D,#FF8A3D 40%,#FF5C7A 70%,#C04BD8);display:grid;place-items:center;font-size:66px;font-weight:900;color:#1a1020">MK</div><div style="font-size:76px;font-weight:900;margin-top:24px;text-shadow:0 6px 30px rgba(0,0,0,.6)">Behind the Headlines</div><div style="font-size:40px;font-weight:700;color:#f3e7ff">ニュースの裏側</div></div></div>`; } else st.style.opacity=0;
+    st.style.opacity=a; st.innerHTML=`<div style="position:absolute;inset:0;background:radial-gradient(circle,rgba(26,16,40,.88),rgba(8,6,14,.95));display:grid;place-items:center"><div style="text-align:center;transform:scale(${.9+.1*ease(v)})"><div style="width:150px;height:150px;margin:0 auto;border-radius:40px;background:linear-gradient(135deg,#FFC23D,#FF8A3D 40%,#FF5C7A 70%,#C04BD8);display:grid;place-items:center;font-size:66px;font-weight:900;color:#1a1020">MK</div><div style="font-size:76px;font-weight:900;margin-top:24px;text-shadow:0 6px 30px rgba(0,0,0,.6)">Behind the Headlines</div><div style="font-size:40px;font-weight:700;color:#f3e7ff">ニュースの裏側</div></div></div>`; } else st.style.opacity=0;
   const studio=!promoOn && l.shot!=='sting';
   $('bug').style.opacity=studio?.92:0; $('tick').style.opacity=studio?1:0;
   $('run').style.transform=`translateX(${-((t*140)%2400)}px)`;
