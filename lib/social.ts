@@ -1,5 +1,6 @@
 import "server-only";
 import { getHub, getSubPage, plain, type Block } from "./news";
+import { storyKey } from "./story-key";
 import { buildPosts, isCommentary, isLatin, parseItem, pickIndex } from "./social-text";
 
 // Daily social posts: pick one item from last night's News Watch, build the texts,
@@ -64,7 +65,8 @@ export async function dailyItem(now = new Date()): Promise<DailyItem | null> {
   return {
     date: pick.date,
     index,
-    subject: { title: s.title, icon: s.icon, slug: s.slug, url: `${SITE}/news/${s.slug}` },
+    // The post links to the story's own page (summary, outlets, original link, related stories).
+    subject: { title: s.title, icon: s.icon, slug: s.slug, url: `${SITE}/story/${storyKey(pick.date, item.url, item.headline)}` },
     ...item,
   };
 }

@@ -38,6 +38,7 @@ export default async function Home() {
           <nav className="topic-chips" aria-label="トピック / Topics">
             {news.map((t) => <a key={t.slug} href={`#${t.slug}`} style={{ "--tc": t.color } as React.CSSProperties}>{t.icon} {t.label}<b>{t.stories.length}</b></a>)}
             {weekly && <a href={`/news/${weekly.slug}`} style={{ "--tc": weekly.color } as React.CSSProperties}>{weekly.icon} {weekly.label}</a>}
+            {topics.some((t) => t.kind === "wiki") && <a href="/topics" style={{ "--tc": "#C04BD8" } as React.CSSProperties}>📚 トピック解説</a>}
           </nav>
         </div>
       </section>

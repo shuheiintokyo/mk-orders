@@ -70,6 +70,11 @@ export async function getHub() {
   return { title: plain(page.properties?.title?.title) || "MK Production", icon: iconOf(page), blocks: list, pages };
 }
 
+/** A page's emoji icon (📄 when it has none). Only call with ids already checked against the hub's lists. */
+export async function pageIcon(id: string) {
+  return iconOf(await get(`/pages/${id}`));
+}
+
 export async function getSubPage(slug: string): Promise<SubPage | null> {
   const hub = await getHub();
   const meta = hub.pages.find((p) => p.slug === slug);

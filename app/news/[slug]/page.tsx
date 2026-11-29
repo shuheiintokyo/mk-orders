@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getHub, getSubPage } from "../../../lib/news";
-import { colorOf, shortDate, storiesOf, withVideos } from "../../../lib/feed";
+import { colorOf, isWikiTitle, shortDate, storiesOf, withVideos } from "../../../lib/feed";
 import { getEpisodes } from "../../../lib/youtube";
 import { StoryRow } from "../../../components/stories";
 import { Blocks } from "../../../components/NotionBlocks";
@@ -24,6 +24,7 @@ export default async function NewsPage({ params }: Props) {
     return (<div className="pop"><SiteHeader active="news" /><main className="wrap narrow"><SiteError message={(e as Error).message} /></main></div>);
   }
   if (!page) notFound();
+  if (isWikiTitle(page.title)) redirect("/topics");
   const links = Object.fromEntries(hub.pages.map((p) => [p.id, p.slug]));
   // News subjects show story cards grouped by day; the weekly roundup and the events log keep their Notion layout.
   const stories = /week|roundup|event|log|learn/i.test(page.title) ? [] : withVideos(storiesOf(page.blocks), await getEpisodes());
@@ -36,7 +37,7 @@ export default async function NewsPage({ params }: Props) {
         <a href="/#news" className="eyebrow" style={{ textDecoration: "none" }}>← ホーム / Home</a>
         <h1 className="site-title"><span aria-hidden>{page.icon}</span> {page.title}</h1>
         <nav className="subnav">
-          {hub.pages.map((p) => <a key={p.slug} className={`chip${p.slug === slug ? " on" : ""}`} href={`/news/${p.slug}`}>{p.icon} {p.title}</a>)}
+          {hub.pages.map((p) => <a key={p.slug} className={`chip${p.slug === slug ? " on" : ""}`} href={isWikiTitle(p.title) ? "/topics" : `/news/${p.slug}`}>{p.icon} {p.title}</a>)}
         </nav>
         {stories.length ? (
           <>
