@@ -36,4 +36,11 @@
 ## Next-episode promise
 - The `end` scene teases the next episode. The next weekly run must make that episode
   (check the previous episode's `end.next`), unless the facts changed; then say so in the hook.
-- Planned: ep002 "Why AI tools have usage limits" (teased in ep001).
+- Planned: ep003 "How a resin printer turns light into solid parts" (teased in ep002; pillar Design & real printing). Needs a 3D-printing news hook from News Watch.
+
+## Explainer slide style (from ep002, approved by Shuhei 2026-11-29)
+- Set `"theme": "explainer"` in episode.json: navy frame, one white panel, red is the only highlight colour.
+- One idea per slide. Numbers arrive one beat at a time (`*_at` = line index in the scene).
+- `badge`: `"model"` (simplified picture, 模式) or `"real"` (real figures, 実データ; add a source `note`).
+- `caption` + `caption_ja`: a short human-scale line; wrap the key words in `*stars*` to make them red.
+- New kinds: `demand` (day curve vs capacity, optional `smooth_at`), `meter` (block meters that fill, cap, reset), `bars` (range bars + red span arrow).
