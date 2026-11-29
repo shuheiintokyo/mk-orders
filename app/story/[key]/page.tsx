@@ -5,6 +5,7 @@ import { getEpisodes } from "../../../lib/youtube";
 import { Coverage, DeepDive, SourceLine, StoryRow } from "../../../components/stories";
 import { SiteError, SiteFooter, SiteHeader } from "../../../components/site";
 import { SITE } from "../../../lib/social";
+import { getTopicIndex, topicPath } from "../../../lib/topics";
 
 // One story's own page: a link to share on SNS, and a page search engines can find.
 export const revalidate = 1800; // re-read Notion at most every 30 minutes
@@ -47,7 +48,8 @@ export default async function StoryPage({ params }: Props) {
     return (<div className="pop"><SiteHeader active="news" /><main className="wrap narrow"><SiteError message={(e as Error).message} /></main></div>);
   }
   if (!hit) notFound();
-  const episodes = await getEpisodes().catch(() => []);
+  const [episodes, wiki] = await Promise.all([getEpisodes().catch(() => []), getTopicIndex().catch(() => [])]);
+  const inTopics = wiki.filter((w) => w.stories.some((x) => x.story?.key === hit.s.key));
   const [s] = withVideos([hit.s], episodes);
   const { t } = hit;
   const more = withVideos(related(s, t), episodes);
@@ -77,6 +79,12 @@ export default async function StoryPage({ params }: Props) {
             <a href={xShare} target="_blank" rel="noopener noreferrer">X</a>
             <a href={thShare} target="_blank" rel="noopener noreferrer">Threads</a>
           </div>
+          {inTopics.length > 0 && (
+            <div className="share">
+              <span>📚 トピック解説 / Topics</span>
+              {inTopics.map((w) => <a key={w.id} href={topicPath(w)}>{w.icon} {w.title}</a>)}
+            </div>
+          )}
           <p className="story-note muted">要約は MK Production が複数のメディアの報道をもとに日本語でまとめたものです。詳しくは元記事をご覧ください。<br />Summary written by MK Production from several outlets' reports. See the original article for details.</p>
         </article>
         {more.length > 0 && (

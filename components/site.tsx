@@ -19,6 +19,7 @@ export function SiteHeader({ active }: { active?: string }) {
         <nav className="nav">
           <a className={active === "home" ? "on" : ""} href="/">🏠 <span>ホーム</span></a>
           <a className={active === "news" ? "on" : ""} href="/#news">📰 <span>ニュース</span></a>
+          <a className={active === "topics" ? "on" : ""} href="/topics">📚 <span>トピック</span></a>
           <a className={active === "search" ? "on" : ""} href="/search">🔍 <span>検索</span></a>
           <a className={active === "contact" ? "on" : ""} href="/contact">✉️ <span>お問い合わせ</span></a>
         </nav>
@@ -53,7 +54,7 @@ export function SiteFooter() {
         </div>
         <p className="foot-note">💬 ご質問やコメントは各SNSのDMか<a href="/contact">お問い合わせフォーム</a>からどうぞ。このサイトは AI の機能を取り入れながら作っている途中のため、内容が意図どおりに表示されないことがあります。ご不便をおかけしたら申し訳ありません。<br />
           Questions or comments? Send a DM or use the <a href="/contact">contact form</a>. This site is still being built with AI features, so some content may not come out quite as intended. Sorry for any inconvenience.</p>
-        <p className="foot-links">© MK Production · <a href="/contact">お問い合わせ / Contact</a> · <a href="/search">検索 / Search</a> · <a href="/feed.xml">RSS</a></p>
+        <p className="foot-links">© MK Production · <a href="/contact">お問い合わせ / Contact</a> · <a href="/topics">トピック解説 / Topics</a> · <a href="/search">検索 / Search</a> · <a href="/feed.xml">RSS</a></p>
       </div>
     </footer>
   );
