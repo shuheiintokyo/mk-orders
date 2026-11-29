@@ -9,7 +9,9 @@ const esc = (s: string) => s.replace(/[<>&'"]/g, (c) => ({ "<": "&lt;", ">": "&g
 const pubDate = (d: string) => (/^\d{4}-\d{2}-\d{2}/.test(d) ? new Date(`${d.slice(0, 10)}T21:00:00+09:00`).toUTCString() : "");
 
 export async function GET() {
-  const stories = allStories(await getTopics()).slice(0, 50);
+  // If Notion can't be read (no token in a preview build, or Notion is down), serve an empty feed
+  // instead of failing; the next refresh (at most 30 minutes) fills it in.
+  const stories = allStories(await getTopics().catch(() => [])).slice(0, 50);
   const items = stories.map(({ s, t }) => {
     const link = `${SITE}${storyPath(s)}`;
     const body = [s.summary, s.source && `出典 / Source: ${s.source}`, s.url && `元記事 / Original: ${s.url}`].filter(Boolean).join("\n");
