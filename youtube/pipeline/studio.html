@@ -1,0 +1,315 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:N;src:url(fonts/r.ttf);font-weight:400}
+@font-face{font-family:N;src:url(fonts/b.ttf);font-weight:700}
+@font-face{font-family:N;src:url(fonts/k.ttf);font-weight:900}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#000;font-family:N,sans-serif;color:#fff}
+canvas{position:absolute;inset:0}
+.ov{position:absolute;inset:0;pointer-events:none}
+#bug{position:absolute;right:60px;top:44px;display:flex;align-items:center;gap:12px;font-weight:900;font-size:24px;letter-spacing:.06em;opacity:.92}
+#bug i{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#FFC23D,#FF8A3D 40%,#FF5C7A 70%,#C04BD8);display:grid;place-items:center;font-style:normal;color:#1a1020;font-size:20px}
+#l3{position:absolute;left:140px;bottom:250px;display:flex;align-items:stretch;transform-origin:left}
+#l3 .bar{width:12px;background:linear-gradient(#FFC23D,#FF5C7A,#C04BD8)}
+#l3 .box{background:rgba(12,10,20,.88);padding:14px 30px 16px}
+#l3 .nm{font-size:44px;font-weight:900}
+#l3 .rl{font-size:24px;color:#d9cfe8;font-weight:700}
+#tick{position:absolute;left:0;right:0;bottom:0;height:64px;background:rgba(10,8,16,.92);display:flex;align-items:center;overflow:hidden;border-top:3px solid #FF8A3D}
+#tick .tag{flex:none;height:100%;padding:0 26px;display:grid;place-items:center;background:linear-gradient(90deg,#FF8A3D,#FF5C7A);font-weight:900;font-size:26px;color:#1a1020;z-index:2}
+#tick .run{white-space:nowrap;font-size:28px;font-weight:700;padding-left:40px;color:#f1eaf7}
+#sub{position:absolute;left:0;right:0;bottom:92px;text-align:center}
+#sub span{display:inline-block;background:rgba(8,6,14,.72);padding:10px 30px;border-radius:14px;font-size:42px;font-weight:700;line-height:1.35;max-width:1500px}
+#slug{position:absolute;left:60px;top:44px;display:flex;align-items:center;gap:14px;opacity:0}
+#slug b{background:linear-gradient(90deg,#FF8A3D,#FF5C7A);color:#1a1020;font-size:24px;font-weight:900;padding:6px 16px;border-radius:8px;letter-spacing:.04em}
+#slug span{background:rgba(12,10,20,.8);font-size:24px;font-weight:700;padding:6px 14px;border-radius:8px}
+#nextc{position:absolute;left:140px;bottom:330px;background:rgba(12,10,20,.9);border-left:12px solid #FF8A3D;padding:16px 30px;opacity:0}
+#nextc i{display:block;font-style:normal;font-size:24px;font-weight:900;color:#FFC23D;letter-spacing:.1em}#nextc b{display:block;font-size:44px;font-weight:900}#nextc span{display:block;font-size:28px;color:#d9cfe8;font-weight:700}
+#promo,#sting{position:absolute;inset:0;opacity:0}
+#promo{background:#0d0a14;overflow:hidden}
+.pband{position:absolute;left:-10%;width:120%;height:220px;transform:rotate(-8deg);background:linear-gradient(90deg,#FFC23D,#FF8A3D,#FF5C7A,#C04BD8)}
+.ptxt{position:absolute;left:140px;right:140px}
+#full{background:radial-gradient(circle at 30% 20%,#3a1c3f,#120d1c 70%)}
+.sw{display:flex;align-items:center;gap:30px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:26px;padding:22px 36px;margin-bottom:22px;width:1100px}
+.sw b{font-size:46px;flex:1}.sw small{display:block;font-size:30px;color:#c9bdd8;font-weight:400}
+.tg{width:130px;height:66px;border-radius:40px;position:relative}.tg div{position:absolute;top:7px;width:52px;height:52px;border-radius:50%;background:#fff}
+</style></head><body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<div class="ov">
+  <div id="promo">
+    <div class="pband" id="pb1" style="top:120px"></div>
+    <div class="pband" id="pb2" style="top:760px;opacity:.5"></div>
+    <div class="ptxt" id="pk" style="top:385px;font-size:40px;font-weight:900;letter-spacing:.3em;color:#FFC23D"><span style="background:#0d0a14;padding:6px 18px;border-radius:10px">TONIGHT · 今夜のトピック</span></div>
+    <div class="ptxt" id="ph" style="top:470px;transform-origin:left center;font-size:80px;font-weight:900;line-height:1.08">Google opens official<br>MCP servers</div>
+    <div class="ptxt" id="pq" style="top:700px;font-size:56px;color:#FFC23D;font-weight:900;line-height:1.08;opacity:0">Why does sending email<br>still need your OK?</div>
+  </div>
+  <div id="sting"></div>
+  <div id="slug"><b id="slugc"></b><span id="slugj"></span></div>
+  <div id="nextc"><i>NEXT · 次回</i><b id="nexte"></b><span id="nextj"></span></div>
+  <div id="bug"><i>MK</i><span>BEHIND THE HEADLINES</span></div>
+  <div id="l3"><div class="bar"></div><div class="box"><div class="nm" id="l3n"></div><div class="rl" id="l3r"></div></div></div>
+  <div id="sub"><span id="subt"></span></div>
+  <div id="tick"><div class="tag">NEWS WATCH</div><div class="run" id="run">Google、Gmail・カレンダー・ドライブの公式MCPサーバーを提供　｜　OpenAI、GPT-6.2の利用枠を縮小　｜　Claude Code v2.1.332 公開：MCPサーバーのスキルを / メニューに表示　｜　Vercel、既存Proチームの標準ビルドを従量課金に　｜　</div></div>
+</div>
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const W=1920,H=1080;
+const R=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,preserveDrawingBuffer:true});
+R.setSize(W,H,false); R.toneMapping=THREE.ACESFilmicToneMapping; R.toneMappingExposure=1.1; R.shadowMap.enabled=true;
+const S=new THREE.Scene(); S.background=new THREE.Color(0x1a1526); S.fog=new THREE.Fog(0x1a1526,16,34);
+const cam=new THREE.PerspectiveCamera(35,W/H,.1,100);
+const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.6,metalness:.05,...o});
+const add=(g,m,p=[0,0,0],r=[0,0,0],sh=true)=>{const x=new THREE.Mesh(g,m);x.position.set(...p);x.rotation.set(...r);x.castShadow=sh;x.receiveShadow=true;S.add(x);return x;};
+
+// --- studio set ---
+add(new THREE.PlaneGeometry(60,60),M(0x2a2338,{roughness:.3,metalness:.3}),[0,0,0],[-Math.PI/2,0,0],false);
+const ring=add(new THREE.RingGeometry(5.2,5.35,96),new THREE.MeshBasicMaterial({color:0xFF8A3D}),[0,.01,0],[-Math.PI/2,0,0],false);
+add(new THREE.CircleGeometry(5.2,96),M(0x3a3150,{roughness:.3,metalness:.25}),[0,.005,0],[-Math.PI/2,0,0],false);
+// LED wall with live canvas texture
+const wc=document.createElement('canvas'); wc.width=2048; wc.height=640; const wx=wc.getContext('2d');
+const wt=new THREE.CanvasTexture(wc); wt.colorSpace=THREE.SRGBColorSpace;
+add(new THREE.PlaneGeometry(16,5),new THREE.MeshBasicMaterial({map:wt}),[0,3.3,-5.5],[0,0,0],false);
+add(new THREE.BoxGeometry(16.4,5.4,.2),M(0x2a2436),[0,3.3,-5.62]);
+// side light columns
+for(const x of [-9.5,-7.6,7.6,9.5]){ add(new THREE.BoxGeometry(.5,6,.5),M(0x2c2638),[x,3,-4.4]); add(new THREE.BoxGeometry(.08,5.6,.52),new THREE.MeshBasicMaterial({color:x<0?0xFF8A3D:0xC04BD8}),[x+(x<0?.26:-.26),3,-4.4],[0,0,0],false); }
+// ceiling rig
+for(let i=-6;i<=6;i++) add(new THREE.BoxGeometry(.6,.08,.3),new THREE.MeshBasicMaterial({color:0xfff2dd}),[i*1.2,7.2,-2],[0,0,0],false);
+// anchor desk: solid front panel, white top, glowing strip, logo panel
+add(new THREE.BoxGeometry(4.6,1.1,1.0),M(0x2e2840,{roughness:.35,metalness:.3}),[0,.55,.75]);
+add(new THREE.BoxGeometry(4.8,.07,1.25),M(0xeae6f0,{roughness:.2,metalness:.1}),[0,1.12,.7]);
+add(new THREE.BoxGeometry(4.62,.05,.02),new THREE.MeshBasicMaterial({color:0xFF5C7A}),[0,.3,1.26],[0,0,0],false);
+// desk logo panel
+const lc=document.createElement('canvas'); lc.width=512; lc.height=160; const lx=lc.getContext('2d');
+const lg=lx.createLinearGradient(0,0,512,0); ['#FFC23D','#FF8A3D','#FF5C7A','#C04BD8'].forEach((c,i)=>lg.addColorStop(i/3,c));
+lx.fillStyle=lg; lx.fillRect(0,0,512,160); lx.fillStyle='#1a1020'; lx.font='900 92px N'; lx.textAlign='center'; lx.textBaseline='middle';
+lx.fillText('MK  BEHIND THE HEADLINES'.slice(0,2),256,84);
+const lt=new THREE.CanvasTexture(lc); lt.colorSpace=THREE.SRGBColorSpace;
+add(new THREE.PlaneGeometry(1.1,.34),new THREE.MeshBasicMaterial({map:lt}),[0,.72,1.27],[0,0,0],false);
+
+// --- anchors: layered vector characters (drawn with curves on a canvas, placed as cut-outs in the 3D set).
+// Every movement is a smooth curve of time; only the mouth listens to the voice. Not modelled on any real person.
+const CW=1024, CH=1280;
+const sstep=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+const hash=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453; return x-Math.floor(x);};
+const INKC='#2a1c2c';
+function makeAnchor(o){
+  const c=document.createElement('canvas'); c.width=CW; c.height=CH; const x=c.getContext('2d');
+  const tex=new THREE.CanvasTexture(c); tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=8;
+  const w=1.5, h=w*CH/CW;
+  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,transparent:true,alphaTest:.02}));
+  mesh.position.set(o.x,.9+h/2,.08); S.add(mesh);
+  return {o,c,x,tex,mesh};
+}
+// small path helpers
+function P(x,pts,close=true){ x.beginPath(); x.moveTo(pts[0][0],pts[0][1]); for(let i=1;i<pts.length;i++){const p=pts[i]; if(p.length===2) x.lineTo(p[0],p[1]); else if(p.length===4) x.quadraticCurveTo(p[0],p[1],p[2],p[3]); else x.bezierCurveTo(p[0],p[1],p[2],p[3],p[4],p[5]);} if(close) x.closePath(); }
+function fillInk(x,fill,lw=7){ x.fillStyle=fill; x.fill(); x.lineJoin='round'; x.lineCap='round'; x.strokeStyle=INKC; x.lineWidth=lw; x.stroke(); }
+function shade(c,k){ const n=parseInt(c.slice(1),16); const f=v=>Math.max(0,Math.min(255,Math.round(v*k))); return '#'+((f(n>>16)<<16)|(f((n>>8)&255)<<8)|f(n&255)).toString(16).padStart(6,'0'); }
+
+const me_sh=st=>st.lift||0;
+function drawAnchor(a,st){
+  const {x,o}=a; x.clearRect(0,0,CW,CH);
+  const yaw=st.yaw, f=yaw*34;                 // horizontal parallax for face features
+  const bx=512, by=st.breath*4;               // body offset (breathing)
+  const hx=512+yaw*10, hy=372+by*.6+st.nod*5; // head centre
+  const rx=176, ry=200;
+  // ---------- back hair ----------
+  x.save(); x.translate(hx-f*.35,hy); x.rotate(st.roll);
+  if(o.longHair){ P(x,[[-rx-34,-40],[-rx-60,-ry-40,rx+60,-ry-40,rx+34,-40],[rx+60,120,rx+70,300,rx+30,400],[0,420,-rx-30,400],[-rx-70,300,-rx-60,120,-rx-34,-40]]); fillInk(x,shade(o.hair,.8)); }
+  else { P(x,[[-rx-20,10],[-rx-40,-ry-50,rx+40,-ry-50,rx+20,10],[rx+10,80,-rx-10,80,-rx-20,10]]); fillInk(x,shade(o.hair,.8)); }
+  x.restore();
+  // ---------- body ----------
+  x.save(); x.translate(bx,by);
+  const sh=280+st.breath*3+me_sh(st);
+  P(x,[[-70,560],[-160,600,-sh,640,-sh+10,760],[-sh-20,900,-sh-30,1100,-sh-20,1280],[sh+20,1280],[sh+30,1100,sh+20,900,sh-10,760],[sh,640,160,600,70,560]]); fillInk(x,o.suit,8);
+  // cel shadow on the far side of the jacket
+  x.save(); x.clip(); P(x,[[120,560],[300,600],[330,1280],[180,1280],[200,900,170,700,120,560]]); x.fillStyle=shade(o.suit,.82); x.fill(); x.restore();
+  // shirt / blouse V and lapels
+  P(x,[[-74,566],[0,800],[74,566]]); fillInk(x,o.shirt,6);
+  P(x,[[-74,566],[-130,640,-120,760,-40,880],[0,800]]); fillInk(x,shade(o.suit,.9),6);
+  P(x,[[74,566],[130,640,120,760,40,880],[0,800]]); fillInk(x,shade(o.suit,.9),6);
+  if(o.tie){ P(x,[[-18,640],[18,640],[30,780],[0,830],[-30,780]]); fillInk(x,o.tie,5); P(x,[[-22,600],[22,600],[18,644],[-18,644]]); fillInk(x,shade(o.tie,.85),5); }
+  if(o.necklace){ x.strokeStyle='#f6d27a'; x.lineWidth=6; x.beginPath(); x.moveTo(-60,590); x.quadraticCurveTo(0,690,60,590); x.stroke(); x.fillStyle='#f6d27a'; x.beginPath(); x.arc(0,668,10,0,7); x.fill(); }
+  x.restore();
+  // ---------- neck ----------
+  x.save(); x.translate(512+yaw*4,by);
+  P(x,[[-48,470],[-50,540,-62,575,-70,580],[0,610,70,580],[62,575,50,540,48,470]]); fillInk(x,o.skin,6);
+  P(x,[[-48,470],[0,540,48,470],[48,500],[0,560,-48,500]]); x.fillStyle=shade(o.skin,.86); x.fill();
+  x.restore();
+  // ---------- head ----------
+  x.save(); x.translate(hx,hy); x.rotate(st.roll);
+  // ears
+  for(const s of [-1,1]){ x.beginPath(); x.ellipse(s*(rx-4)-f*.4,30,24,40,0,0,7); fillInk(x,o.skin,6); }
+  // face outline (rounded anime jaw, chin follows the turn)
+  const cx=f*.9, k1=1-yaw*.06, k2=1+yaw*.06;
+  P(x,[[-rx*k1,-60],[-rx*k1,-ry*1.15,rx*k2,-ry*1.15,rx*k2,-60],[rx*k2,70,rx*.72*k2,150,cx+46,ry-16],[cx,ry+4,cx-46,ry-16],[-rx*.72*k1,150,-rx*k1,70,-rx*k1,-60]]);
+  fillInk(x,o.skin,7);
+  // cel shadow under the fringe and on the far cheek
+  x.save(); x.clip(); x.fillStyle=shade(o.skin,.9);
+  P(x,[[-rx-10,-ry],[rx+10,-ry],[rx+10,-40],[rx*.4,-20,-rx*.4,-30,-rx-10,-50]]); x.fill();
+  x.globalAlpha=.6; x.beginPath(); x.ellipse((yaw>0?-1:1)*rx*1.05,60,60,200,0,0,7); x.fill(); x.globalAlpha=1; x.restore();
+  // blush
+  x.fillStyle='rgba(255,120,130,.3)'; for(const s of [-1,1]){ x.beginPath(); x.ellipse(s*112+f,100,40,18,0,0,7); x.fill(); }
+  // eyes
+  for(const s of [-1,1]){
+    const ex=s*82+f*(1+s*yaw*.15), ey=36, w=o.eyeW*(1-s*yaw*.12), eh=o.eyeH*st.blink;
+    if(st.blink>.15){
+      x.save(); x.beginPath(); x.ellipse(ex,ey,w,eh,0,0,7); x.clip();
+      x.fillStyle='#fff'; x.fillRect(ex-w,ey-eh,2*w,2*eh);
+      const ix=ex+st.gx*w*.28, iy=ey+st.gy*eh*.2+4;
+      const ig=x.createLinearGradient(0,iy-o.eyeH,0,iy+o.eyeH); ig.addColorStop(0,o.iris[0]); ig.addColorStop(1,o.iris[1]);
+      x.fillStyle=ig; x.beginPath(); x.ellipse(ix,iy,w*.8,o.eyeH*.9,0,0,7); x.fill();
+      x.fillStyle='#1b1022'; x.beginPath(); x.ellipse(ix,iy+3,w*.36,o.eyeH*.44,0,0,7); x.fill();
+      x.fillStyle='#fff'; x.beginPath(); x.ellipse(ix-w*.32,iy-o.eyeH*.36,w*.24,o.eyeH*.18,-.4,0,7); x.fill();
+      x.globalAlpha=.85; x.beginPath(); x.arc(ix+w*.3,iy+o.eyeH*.36,w*.1,0,7); x.fill(); x.globalAlpha=1;
+      x.restore();
+    }
+    x.strokeStyle=INKC; x.lineCap='round'; x.lineWidth=11;
+    const lid=Math.max(eh,5);
+    x.beginPath(); x.ellipse(ex,ey,w+4,lid+3,0,Math.PI*1.06,Math.PI*1.94); x.stroke();
+    if(o.lashes){ x.lineWidth=7; x.beginPath(); x.moveTo(ex+s*(w+1),ey-lid*.45); x.quadraticCurveTo(ex+s*(w+14),ey-lid*.6-4,ex+s*(w+22),ey-lid*.6-14); x.stroke(); }
+    if(st.blink<=.15){ x.lineWidth=8; x.beginPath(); x.ellipse(ex,ey-2,w*.9,10,0,.2,Math.PI-.2); x.stroke(); }
+    x.strokeStyle=o.brow; x.lineWidth=o.browW; const byy=ey-o.eyeH-26-st.brow*8;
+    x.beginPath(); x.moveTo(ex-s*w*.85,byy+6); x.quadraticCurveTo(ex,byy-8,ex+s*w*.9,byy+2); x.stroke();
+  }
+  // nose and mouth
+  x.strokeStyle=shade(o.skin,.65); x.lineWidth=5; x.beginPath(); x.moveTo(f*1.15+3,92); x.lineTo(f*1.15-5,108); x.stroke();
+  const m=st.mouth, mx=f*1.05, my=148, mw=22+12*st.wide, mh=4+30*m;
+  if(m<.05){ x.strokeStyle='#7a2c3a'; x.lineWidth=6; x.beginPath(); x.moveTo(mx-18,my-2); x.quadraticCurveTo(mx,my+8,mx+18,my-2); x.stroke(); }
+  else { P(x,[[mx-mw,my-4],[mx,my-9,mx+mw,my-4],[mx+mw*.8,my+mh,mx,my+mh],[mx-mw*.8,my+mh,mx-mw,my-4]]); fillInk(x,'#6b1e30',4);
+    x.save(); x.clip(); x.fillStyle='#e8737f'; x.beginPath(); x.ellipse(mx,my+mh*.85,mw*.6,mh*.35,0,0,7); x.fill(); x.restore(); }
+  // front hair: cap with a fringe of pointed locks
+  const hf=f*.75;
+  const locks=o.locks, n=locks.length;
+  const pts=[[-rx-22+hf*.3,30],[-rx-30+hf*.3,-ry-70,rx+30+hf*.3,-ry-70,rx+22+hf*.3,30]];
+  for(let i=0;i<n;i++){ const L=locks[i]; const xx=rx+10-(i+1)*(2*rx+20)/(n+1)+hf; pts.push([xx+L[1]+10,-60,xx+L[1],L[0]]); pts.push([xx-10,-50,xx-(2*rx+20)/(n+1)/2+hf*.0,-82]); }
+  pts.push([-rx-10+hf,-60,-rx-22+hf*.3,30]);
+  P(x,pts); fillInk(x,o.hair,7);
+  // hair highlight ring
+  x.strokeStyle=shade(o.hair,1.35); x.lineWidth=12; x.beginPath(); x.ellipse(hf*.6,-ry+80,rx*.6,36,0,Math.PI*1.15,Math.PI*1.85); x.stroke();
+  if(o.longHair){ // side locks framing the face
+    for(const s of [-1,1]){ const sx=s*(rx+8)+hf*.5;
+      P(x,[[sx-s*30,-40],[sx+s*14,80,sx+s*10,220,sx+s*4,330],[sx-s*20,250,sx-s*40,120,sx-s*30,-40]]); fillInk(x,o.hair,6); }
+  } else {
+    for(const s of [-1,1]){ const sx=s*(rx+4)+hf*.4; P(x,[[sx-s*22,-30],[sx+s*6,20,sx+s*4,60,sx-s*4,80],[sx-s*20,40,sx-s*30,0,sx-s*22,-30]]); fillInk(x,o.hair,6); }
+    if(o.spikes) for(const s of o.spikes){ P(x,[[s[0]-30+hf*.4,-ry+20],[s[0]+s[1]+hf*.4,-ry-30],[s[0]+30+hf*.4,-ry+16]]); fillInk(x,o.hair,6); }
+  }
+  x.restore();
+  a.tex.needsUpdate=true;
+}
+const mia=makeAnchor({x:-1.05,skin:'#f8d6bf',suit:'#ef7a62',shirt:'#fff7ef',hair:'#8a4a32',longHair:true,necklace:true,lashes:true,
+  eyeW:46,eyeH:56,iris:['#6b341f','#e3a05a'],brow:'#6b3a28',browW:7,gestureSide:1,
+  locks:[[-8,-6],[0,-4],[8,0],[-2,2],[4,4],[-10,6]]});
+const ken=makeAnchor({x:1.05,skin:'#f2c9a6',suit:'#2b4a8f',shirt:'#f4f7fc',hair:'#2a2340',tie:'#ff8a3d',longHair:false,lashes:false,
+  eyeW:42,eyeH:48,iris:['#262a52','#7486c8'],brow:'#2a2340',browW:11,gestureSide:-1,
+  locks:[[-30,22],[-24,26],[-26,28],[-20,30],[-34,24]]});
+
+// --- lights: news-style plot. Two soft front lights at ~35° (5 and 7 o'clock) act as key+fill,
+// a backlight above and behind each anchor, background a little darker than the anchors ---
+S.add(new THREE.HemisphereLight(0xf3eeff,0x3a3046,.75));
+for(const s of [-1,1]){ const k=new THREE.SpotLight(0xfff4e6,95,40,.55,1); k.position.set(s*5,5.2,7.5); k.target.position.set(0,1.9,0); if(s<0){k.castShadow=true; k.shadow.mapSize.set(1024,1024); k.shadow.bias=-.0005;} S.add(k,k.target); }
+for(const x0 of [-1.05,1.05]){ const b=new THREE.SpotLight(0xe9f0ff,70,12,.45,.8); b.position.set(x0*.6,6.2,-3.2); b.target.position.set(x0,2.2,0); S.add(b,b.target); }
+const rimL=new THREE.PointLight(0xFF8A3D,22,10); rimL.position.set(-4,3,-2); S.add(rimL);
+const rimR=new THREE.PointLight(0xC04BD8,22,10); rimR.position.set(4,3,-2); S.add(rimR);
+const deskWash=new THREE.SpotLight(0xffffff,40,14,.6,1); deskWash.position.set(0,3,6); deskWash.target.position.set(0,.6,1); S.add(deskWash,deskWash.target);
+
+// --- motion: smooth curves of time. Who is speaking comes from the script timing (not the audio),
+// and changes blend over ~0.6 s with a smoothstep, so heads glide instead of twitching ---
+function speakState(id,t){ // 1 while this anchor has the line, 0 otherwise, eased at each change
+  const L=TL.lines; let v=0, prev=0;
+  for(const l of L){ const on=l.sp===id?1:0; const s=l.start-.15; if(t<s) break; const u=sstep((t-s)/.6); v=prev+(on-prev)*u; prev=on; }
+  return v;
+}
+function blinkAt(t,seed){ let tb=-9,i=0,next=1.2+hash(seed)*2; while(next<=t&&i<60){tb=next; next+=2.4+hash(seed+i*7.3)*2.8; i++;}
+  const d=t-tb; const lid=d<0||d>.22?1:.5+.5*Math.cos(Math.PI*2*Math.min(1,d/.22)); return Math.max(0,Math.min(1,lid)); }
+function gazeAt(t,seed){ const P=1.8, k=Math.floor(t/P), u=sstep(((t/P)-k)/.18);
+  const a=[hash(seed+k)-.5,hash(seed+k+.5)-.5], b=[hash(seed+k-1)-.5,hash(seed+k-.5)-.5];
+  return [b[0]+(a[0]-b[0])*u, b[1]+(a[1]-b[1])*u]; }
+const envAt=(id,t)=>TL.mouth[id][Math.floor(t*TL.fps)]||0;
+const mouthAt=(id,t)=>{let s=0,w=0; for(let i=-4;i<=4;i++){const k=Math.exp(-i*i/6); s+=envAt(id,t+i/TL.fps)*k; w+=k;} return s/w;};
+function animate(a,id,t,n){
+  const other=id==='A'?'B':'A', side=id==='A'?1:-1;
+  const me=speakState(id,t), them=speakState(other,t);
+  const listen=them*(1-me);
+  const st={
+    breath:Math.sin(2*Math.PI*t/(4.2+n*.6)+n),
+    lift: me*4*Math.sin(t*.9+n*2),
+    yaw: side*.55*listen + .12*Math.sin(t*.35+n*2)*(1-listen),
+    roll: .025*Math.sin(t*.4+n*1.7) + side*.04*listen,
+    nod: me*Math.sin(t*1.1+n)*.8,
+    blink: blinkAt(t,n*31+5),
+    gx: (()=>{const g=gazeAt(t,n*13+1); return g[0]*.7*(1-listen)+side*.8*listen;})(),
+    gy: gazeAt(t,n*13+1)[1]*.4,
+    mouth: Math.min(.75,mouthAt(id,t)*.85),
+    wide: .5+.3*Math.sin(t*5.3+n),
+    brow: me*.5+.5*Math.sin(t*.6+n)*.4
+  };
+  drawAnchor(a,st);
+}
+
+// --- LED wall content ---
+const HEAD={promo:'',msA:'',msB:'',ots:'',two:'',full:'',wide:'SEE YOU NEXT WEEK',sting:'BEHIND THE HEADLINES'};
+function drawWall(t,shot){
+  const g=wx.createLinearGradient(0,0,2048,640); const k=(Math.sin(t*.3)+1)/2;
+  g.addColorStop(0,'#3c1d55'); g.addColorStop(.5+.2*k,'#7a2d62'); g.addColorStop(1,'#2c1b48');
+  wx.fillStyle=g; wx.fillRect(0,0,2048,640);
+  wx.strokeStyle='rgba(255,255,255,.12)'; wx.lineWidth=2;
+  for(let i=0;i<14;i++){ wx.beginPath(); for(let x=0;x<=2048;x+=32){ const y=320+i*18-120+40*Math.sin(x/220+t*.6+i); x?wx.lineTo(x,y):wx.moveTo(x,y);} wx.stroke(); }
+  wx.fillStyle='#fff'; wx.font='900 120px N'; wx.textAlign='center'; wx.textBaseline='middle';
+  wx.font='900 84px N'; if(shot!=='ots') wx.fillText(HEAD[shot]||'', 1024, 120);
+  wt.needsUpdate=true;
+}
+
+// --- shots: [camera position, look-at, fov] with a slow drift inside each shot ---
+const SHOT={
+  sting:{p:[0,7,16],q:[0,1.8,0],f:40,d:[0,-2.5,-5]},
+  msA:{p:[-1.9,2.5,4.2],q:[-1.05,2.25,0],f:24,d:[.15,0,-.35]},
+  msB:{p:[1.9,2.5,4.2],q:[1.05,2.25,0],f:24,d:[-.15,0,-.35]},
+  ots:{p:[-.9,2.45,4.4],q:[-.25,2.05,0],f:30,d:[.1,0,-.25]},
+  two:{p:[0,2.4,6.2],q:[0,2,0],f:30,d:[.4,0,-.3]},
+  full:{p:[0,2.4,6.2],q:[0,2,0],f:30,d:[0,0,0]},
+  wide:{p:[0,3.2,9.5],q:[0,2.2,0],f:38,d:[0,1.5,4.5]},
+  promo:{p:[0,3,11],q:[0,2.4,0],f:36,d:[0,0,0]}
+};
+const ease=x=>x<0?0:x>1?1:1-Math.pow(1-x,3);
+let TL;
+window.init=tl=>{TL=tl; const $=id=>document.getElementById(id);
+  if(tl.promo){ $('pk').firstChild.textContent=tl.promo.kicker; $('ph').textContent=tl.promo.head; $('pq').textContent=tl.promo.q; }
+  if(tl.ticker) $('run').textContent=tl.ticker.repeat(3);
+  lx.fillStyle=lg; lx.fillRect(0,0,512,160); lx.fillStyle='#1a1020'; lx.font='900 92px N'; lx.fillText('MK',256,84); lt.needsUpdate=true;};
+window.render=t=>{
+  const L=TL.lines, SH=TL.shots||[];
+  let j=SH.findIndex(x=>t<x.b); if(j<0) j=SH.length-1; const X=SH[j]||{a:0,b:TL.total,shot:'two'};
+  const shot=SH.length?X.shot:'two', sh=SHOT[shot]||SHOT.two;
+  const u=Math.min(1,(t-X.a)/Math.max(1,X.b-X.a));
+  const k=shot==='sting'?ease(u):(u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2);
+  cam.position.set(sh.p[0]+sh.d[0]*k,sh.p[1]+sh.d[1]*k,sh.p[2]+sh.d[2]*k); cam.fov=sh.f; cam.updateProjectionMatrix();
+  cam.lookAt(...sh.q);
+  drawWall(t,shot);
+  ring.material.color.setHSL((.07+.03*Math.sin(t)),1,.6);
+  animate(mia,'A',t,0); animate(ken,'B',t,1);
+  R.render(S,cam);
+  // overlays
+  const $=id=>document.getElementById(id);
+  const promoOn=shot==='promo';
+  $('promo').style.opacity=promoOn?1:0;
+  if(promoOn){ const pu=t-X.a; $('pb1').style.transform=`rotate(-8deg) translateX(${(-30+pu*6)}%)`; $('pb2').style.transform=`rotate(-8deg) translateX(${(10-pu*5)}%)`;
+    $('ph').style.opacity=ease(pu*2); $('ph').style.transform=`scale(${1+.01*pu})`; $('pq').style.opacity=ease((pu-(X.b-X.a)*.55)*2); }
+  // sting: a quick logo wipe over the crane move
+  const st=$('sting'); if(shot==='sting'){ const v=t-X.a; const a=v<.4?v/.4:v>1.6?Math.max(0,1-(v-1.6)/.5):1;
+    st.style.opacity=a; st.innerHTML=`<div style="position:absolute;inset:0;background:radial-gradient(circle,rgba(26,16,40,.88),rgba(8,6,14,.95));display:grid;place-items:center"><div style="text-align:center;transform:scale(${.9+.1*ease(v)})"><div style="width:150px;height:150px;margin:0 auto;border-radius:40px;background:linear-gradient(135deg,#FFC23D,#FF8A3D 40%,#FF5C7A 70%,#C04BD8);display:grid;place-items:center;font-size:66px;font-weight:900;color:#1a1020">MK</div><div style="font-size:76px;font-weight:900;margin-top:24px;text-shadow:0 6px 30px rgba(0,0,0,.6)">Behind the Headlines</div><div style="font-size:40px;font-weight:700;color:#f3e7ff">ニュースの裏側</div></div></div>`; } else st.style.opacity=0;
+  const studio=!promoOn && shot!=='sting';
+  $('bug').style.opacity=studio?.92:0; $('tick').style.opacity=studio?1:0;
+  $('run').style.transform=`translateX(${-((t*140)%2400)}px)`;
+  // lower third the first time each anchor gets a single shot
+  const l3=$('l3'); if(X.l3){ const v=t-X.a; const a=Math.min(ease(v*2.5),ease((X.b-t)*2.5)); const who=shot==='msA'?'A':'B';
+    l3.style.opacity=a; l3.style.transform=`scaleX(${.6+.4*a})`; $('l3n').textContent=(TL.names||{})[who]||(who==='A'?'Mia':'Ken'); $('l3r').textContent=who==='A'?'Host · 司会（合成音声）':'Co-host · 聞き手（合成音声）'; } else l3.style.opacity=0;
+  // segment slug (top left) and the next-episode card on the closing wide shot
+  const showSlug=studio && shot!=='wide' && X.slug && X.slug[0]; $('slug').style.opacity=showSlug?ease((t-X.a)*3):0;
+  if(showSlug){ $('slugc').textContent=X.slug[0]; $('slugj').textContent=X.slug[1]||''; $('slugj').style.display=X.slug[1]?'':'none'; }
+  const nx=$('nextc'); if(X.next&&X.next[0]){ const v=t-X.a; nx.style.opacity=ease((v-1.2)*2); {const n=X.next[0].replace(/^Next:\s*/,''); $('nexte').textContent=n.charAt(0).toUpperCase()+n.slice(1);} $('nextj').textContent=X.next[1].replace(/^次回：/,''); } else nx.style.opacity=0;
+  const sub=$('subt'); const sp=L.find(x=>x.sp!=='-'&&x.ja&&t>=x.start&&t<=x.end+.2); sub.parentElement.style.opacity=sp?1:0; if(sp) sub.textContent=sp.ja;
+  return true;
+};
+window.ready=true;
+</script></body></html>
