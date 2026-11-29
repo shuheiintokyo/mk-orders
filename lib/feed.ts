@@ -2,11 +2,12 @@ import "server-only";
 import { getHub, getSubPage, plain, type Block } from "./news";
 import { isCommentary, parseItem, topicOf } from "./social-text";
 import { matchEpisode } from "./episodes";
+import { storyKey } from "./story-key";
 
 // News Watch pages turned into story cards: headline, Japanese summary and where it came from.
 
 export type Lang = { code: string; ja: string };
-export type Story = { id: string; date: string; headline: string; summary: string; source: string; url: string; domain: string; lang: Lang | null; sources: number; video?: { url: string; title: string } };
+export type Story = { id: string; key: string; date: string; headline: string; summary: string; source: string; url: string; domain: string; lang: Lang | null; sources: number; video?: { url: string; title: string } };
 
 /** The language of the original article, guessed from its headline (the headline keeps the original wording). */
 export function langOf(headline: string): Lang | null {
@@ -63,7 +64,7 @@ export function storiesOf(list: Block[]): Story[] {
     if (b.type === "heading_2") date = plain(b.data.rich_text).trim();
     else if (b.type === "bulleted_list_item" && date) {
       const p = parseItem(b.data.rich_text);
-      if (p.headline && !isCommentary(p)) out.push({ id: b.id, date, ...p, domain: domainOf(p.url), lang: langOf(p.headline) });
+      if (p.headline && !isCommentary(p)) out.push({ id: b.id, key: storyKey(date, p.url, p.headline), date, ...p, domain: domainOf(p.url), lang: langOf(p.headline) });
     }
   }
   return out;
@@ -80,6 +81,15 @@ export async function getTopics(): Promise<Topic[]> {
     return [{ slug: p.slug, title: p.title, icon: p.icon, label, color: colorOf(p.title), kind, stories: kind === "news" ? storiesOf(p.blocks) : [], blocks: p.blocks }];
   });
 }
+
+/** Every story from every news subject, newest day first, each with its subject. */
+export function allStories(topics: Topic[]): { s: Story; t: Topic }[] {
+  const out = topics.filter((t) => t.kind === "news").flatMap((t) => t.stories.map((s) => ({ s, t })));
+  return out.sort((a, b) => (a.s.date < b.s.date ? 1 : a.s.date > b.s.date ? -1 : 0));
+}
+
+/** The address of a story's own page on this site. */
+export const storyPath = (s: Story) => `/story/${s.key}`;
 
 /** The newest week of a weekly roundup page: its heading, and each sub-heading with its item titles. */
 export function latestWeek(list: Block[]) {

@@ -1,12 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { COOKIE, readToken } from "./lib/session";
 
+const PUBLIC = new Set(["/", "/contact", "/news", "/search", "/feed.xml", "/sitemap.xml", "/robots.txt"]);
+
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
   // The admin pages are not linked from the public site; keep them out of search engines too.
   if (pathname === "/login" || pathname === "/api/login") return noindex(NextResponse.next());
-  // Public website: the front page and the news pages need no login.
-  if (pathname === "/" || pathname === "/contact" || pathname === "/news" || pathname.startsWith("/news/")) return NextResponse.next();
+  // Public website: the front page, news, story pages, search and feeds need no login.
+  if (PUBLIC.has(pathname) || pathname.startsWith("/news/") || pathname.startsWith("/story/")) return NextResponse.next();
   // Social: the news card image must be public (Instagram fetches it); the daily post route checks
   // the cron secret or the admin login itself.
   if (pathname === "/api/social/card" || pathname === "/api/social/post") return NextResponse.next();
