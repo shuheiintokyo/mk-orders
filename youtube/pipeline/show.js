@@ -29,6 +29,20 @@ async function pages(browser, port) {
   const sl = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
   await sl.goto('file://' + path.join(__dirname, 'template.html')); await sl.evaluate(() => document.fonts.ready);
   await sl.evaluate(([e, t]) => init(e, t), [ep, tm]);
+  // chart sign (ep003+, explainer theme): the LED wall behind the desk shows the slide as it was at the cut
+  if (ep.theme === 'explainer') {
+    const boards = {}, panel = { x: 64, y: 118, width: 1792, height: 690 };
+    for (const [i, s] of show.shots.entries()) {
+      if (s.src !== 'studio' || s.shot !== 'two') continue;
+      const si = tm.scenes.findIndex(x => s.a >= x.start - 0.01 && s.a < x.end); const sc = ep.scenes[si];
+      if (!sc || ['headline', 'title', 'end'].includes(sc.kind)) continue;
+      const tt = Math.max(s.a, tm.scenes[si].start + 1.2);
+      await sl.evaluate(t => { render(t); document.getElementById('sub').style.visibility = 'hidden'; }, tt);
+      boards[i] = 'data:image/jpeg;base64,' + (await sl.screenshot({ type: 'jpeg', quality: 85, clip: panel })).toString('base64');
+      await sl.evaluate(() => { document.getElementById('sub').style.visibility = ''; });
+    }
+    await st.evaluate(m => setBoards(m), boards);
+  }
   return { studio: st, slide: sl };
 }
 

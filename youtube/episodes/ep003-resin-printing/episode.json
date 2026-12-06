@@ -1,0 +1,455 @@
+{
+ "id": "ep003",
+ "series": "Behind the Headlines",
+ "series_ja": "ニュースの裏側",
+ "number": 3,
+ "pillar": "Design & real printing",
+ "theme": "explainer",
+ "title": "How a resin printer turns light into solid parts",
+ "title_ja": "レジンプリンターは光でどう形をつくる？",
+ "news": {
+  "headline": "SK本舗、Phrozenの大型光造形3Dプリンター「Sonic Mighty Revo 16K MAX」の予約受付を開始",
+  "source": "ASCII.jp (also Livedoor News)",
+  "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE5POUthUmRHeTROejZIVlBJbWpfVFBvRkw2TENXWjNPTkVZSTcyQ1dkTjR2NlIwbkVRZVZnSWl1aWlsMFk1bFJyeFdCMlUxckphMHBpRg?oc=5",
+  "also": [
+   "Dunlop (Sumitomo Rubber) + CARIMA rubber-like 3D printing material DR-SF45 (Response, 2026-11-25)"
+  ],
+  "found_in": "News Watch · 3D printing & materials · 2026-12-06"
+ },
+ "speakers": {
+  "A": {
+   "name": "Mia",
+   "role": "guide",
+   "voice": "af_heart",
+   "speed": 0.95,
+   "color": "#FF8A3D"
+  },
+  "B": {
+   "name": "Ken",
+   "role": "curious learner",
+   "voice": "am_michael",
+   "speed": 0.98,
+   "color": "#C04BD8"
+  }
+ },
+ "scenes": [
+  {
+   "kind": "headline",
+   "chapter": "News",
+   "kicker": "This week's update · 今週のアップデート",
+   "headline": "A Japanese shop opens pre-orders for a big 16K resin printer",
+   "headline_ja": "SK本舗、大型の光造形3Dプリンターの予約受付を開始",
+   "twist": "…so how does light make a solid part?",
+   "twist_ja": "…光でどうやって固い部品ができるの？",
+   "twist_at": 3,
+   "source": "Source: ASCII.jp and others, Dec 2026 (Phrozen Sonic Mighty Revo 16K MAX, SK Honpo)",
+   "lines": [
+    {
+     "sp": "A",
+     "en": "This week, the Japanese 3D printer shop SK Honpo opened pre-orders for a large resin printer from Phrozen, a Taiwanese maker.",
+     "ja": "今週、3Dプリンター販売のSK本舗が、台湾Phrozenの大型光造形プリンターの予約受付を始めました。"
+    },
+    {
+     "sp": "B",
+     "en": "Resin printer? So it prints with liquid, not plastic string?",
+     "ja": "光造形？糸状の樹脂ではなく、液体で印刷するんですか？"
+    },
+    {
+     "sp": "A",
+     "en": "Exactly. It starts as a liquid, and ultraviolet light turns it solid, one thin layer at a time.",
+     "ja": "その通り。材料は液体で、紫外線が当たると、薄い層ごとに固まっていきます。"
+    },
+    {
+     "sp": "B",
+     "en": "So how does light make a solid part?",
+     "ja": "光で、どうやって固い部品ができるんですか？"
+    }
+   ]
+  },
+  {
+   "kind": "title",
+   "chapter": "Intro",
+   "lines": [
+    {
+     "sp": "A",
+     "en": "Welcome to Behind the Headlines. One news story, and the idea behind it, in about four minutes.",
+     "ja": "「ニュースの裏側」へようこそ。ひとつのニュースと、その裏にある考え方を約4分で。"
+    }
+   ]
+  },
+  {
+   "kind": "layers",
+   "chapter": "The idea",
+   "badge": "model",
+   "heading": "A part is a stack of thin slices",
+   "heading_ja": "部品は、薄い層の積み重ね",
+   "stack_at": 1,
+   "zoom_at": 2,
+   "count_at": 3,
+   "caption": "1 cm tall ≈ *200 layers*",
+   "caption_ja": "高さ1cm≒200層",
+   "caption_at": 3,
+   "lines": [
+    {
+     "sp": "B",
+     "en": "Start simple. What is resin, exactly?",
+     "ja": "まず基本から。レジンって何ですか？"
+    },
+    {
+     "sp": "A",
+     "en": "It's a liquid plastic that hardens when ultraviolet light hits it. The printer cuts your model into very thin slices.",
+     "ja": "紫外線が当たると固まる液体プラスチックです。プリンターはモデルをとても薄くスライスします。"
+    },
+    {
+     "sp": "A",
+     "en": "A common slice is about five hundredths of a millimetre. Thinner than a sheet of paper.",
+     "ja": "よく使う層の厚さは約0.05mm。紙1枚より薄いんです。"
+    },
+    {
+     "sp": "A",
+     "en": "So a part just one centimetre tall is about two hundred layers, stacked one by one.",
+     "ja": "高さ1cmの部品でも、約200層を1枚ずつ積み重ねます。"
+    },
+    {
+     "sp": "B",
+     "en": "Like a flip book, where every page is one layer.",
+     "ja": "パラパラ漫画みたいに、1ページが1層なんですね。"
+    }
+   ]
+  },
+  {
+   "kind": "flow",
+   "chapter": "How it works",
+   "badge": "model",
+   "heading": "Inside a resin printer",
+   "heading_ja": "光造形プリンターの中",
+   "nodes": [
+    {
+     "icon": "sun",
+     "label": "UV light",
+     "sub": "shines up"
+    },
+    {
+     "icon": "layers",
+     "label": "Screen",
+     "sub": "shows one slice"
+    },
+    {
+     "icon": "drop",
+     "label": "Resin tank",
+     "sub": "liquid"
+    },
+    {
+     "icon": "cube",
+     "label": "Build plate",
+     "sub": "lifts up"
+    }
+   ],
+   "nodes_at": 1,
+   "items": [
+    {
+     "icon": "printer",
+     "label": "Print",
+     "label_ja": "造形",
+     "sub": "layer by layer · 1層ずつ",
+     "at": 3
+    },
+    {
+     "icon": "drop",
+     "label": "Wash",
+     "label_ja": "洗浄",
+     "sub": "extra resin off · 余分を落とす",
+     "at": 4
+    },
+    {
+     "icon": "sun",
+     "label": "Cure",
+     "label_ja": "二次硬化",
+     "sub": "more UV · 紫外線で仕上げ",
+     "at": 4
+    }
+   ],
+   "pulse_at": 1,
+   "lines": [
+    {
+     "sp": "B",
+     "en": "So what's actually inside the machine?",
+     "ja": "機械の中は、どうなっているんですか？"
+    },
+    {
+     "sp": "A",
+     "en": "At the bottom is a UV light. Above it, a screen, like a phone screen, shows the shape of one slice.",
+     "ja": "いちばん下に紫外線ライト。その上の、スマホのような画面に、1層分の形が映ります。"
+    },
+    {
+     "sp": "A",
+     "en": "Light passes only through the bright pixels, into a tank of resin. Where it shines, the resin turns solid.",
+     "ja": "光は明るい画素だけを通ってレジン槽へ。光が当たった所だけが固まります。"
+    },
+    {
+     "sp": "A",
+     "en": "Then the build plate lifts a tiny bit, the screen shows the next slice, and it repeats, so the part grows upside down.",
+     "ja": "造形台が少し上がり、画面が次の層を映し、これを繰り返します。部品は逆さまに育ちます。"
+    },
+    {
+     "sp": "A",
+     "en": "When it's done, you wash off the extra liquid and give it a final dose of UV to make it fully hard.",
+     "ja": "終わったら余分な液を洗い流し、最後に紫外線を当てて完全に固めます。"
+    }
+   ]
+  },
+  {
+   "kind": "cards",
+   "chapter": "What's 16K?",
+   "badge": "model",
+   "heading": "What \"16K\" changes",
+   "heading_ja": "「16K」で何が変わる？",
+   "cards": [
+    {
+     "icon": "eye",
+     "title": "More pixels",
+     "title_ja": "画素が多い",
+     "body": "Finer edges and small text.",
+     "body_ja": "細かい縁や小さな文字",
+     "at": 1
+    },
+    {
+     "icon": "cube",
+     "title": "Bigger screen",
+     "title_ja": "大きな画面",
+     "body": "Bigger parts in one go.",
+     "body_ja": "大きな部品を一度に",
+     "at": 2
+    },
+    {
+     "icon": "calendar",
+     "title": "Same time per layer",
+     "title_ja": "1層の時間は同じ",
+     "body": "One part or twenty.",
+     "body_ja": "1個でも20個でも",
+     "at": 3
+    }
+   ],
+   "footer": "The whole slice is lit at once",
+   "footer_at": 3,
+   "lines": [
+    {
+     "sp": "B",
+     "en": "Back to the news. What does \"16K\" mean?",
+     "ja": "ニュースに戻ると、「16K」とは？"
+    },
+    {
+     "sp": "A",
+     "en": "It describes the screen's resolution: how many tiny pixels it has. More pixels means finer edges and details.",
+     "ja": "画面の解像度、つまり画素の数です。画素が多いほど、縁や細部がきれいになります。"
+    },
+    {
+     "sp": "A",
+     "en": "And a big screen means bigger parts, or many small parts side by side.",
+     "ja": "画面が大きければ、大きな部品も、小さな部品をたくさん並べることもできます。"
+    },
+    {
+     "sp": "A",
+     "en": "Because the screen lights a whole slice at once, one part or twenty take about the same time per layer.",
+     "ja": "画面は1層全体を一度に照らすので、1個でも20個でも1層あたりの時間はほぼ同じです。"
+    },
+    {
+     "sp": "B",
+     "en": "So filling the plate is almost free in time.",
+     "ja": "造形台をいっぱいに使っても、時間はほとんど変わらないんですね。"
+    }
+   ]
+  },
+  {
+   "kind": "cards",
+   "chapter": "For makers",
+   "heading": "For makers: three habits",
+   "heading_ja": "つくる人へ：3つの習慣",
+   "cards": [
+    {
+     "icon": "gear",
+     "title": "Tilt the part",
+     "title_ja": "傾けて置く",
+     "body": "Angles and supports print better.",
+     "body_ja": "角度とサポートで成功率アップ",
+     "at": 1
+    },
+    {
+     "icon": "drop",
+     "title": "Wash and cure",
+     "title_ja": "洗浄と二次硬化",
+     "body": "Skip it and parts stay soft.",
+     "body_ja": "省くと柔らかいまま",
+     "at": 2
+    },
+    {
+     "icon": "shield",
+     "title": "Gloves and air",
+     "title_ja": "手袋と換気",
+     "body": "Liquid resin can irritate skin.",
+     "body_ja": "液体レジンは肌に刺激",
+     "at": 3
+    }
+   ],
+   "lines": [
+    {
+     "sp": "B",
+     "en": "What does this mean for a small shop like ours?",
+     "ja": "私たちのような小さな工房には、どう関係しますか？"
+    },
+    {
+     "sp": "A",
+     "en": "First, tilt the part and add supports. Each new layer gets pulled off the bottom of the tank, so angles help it hold on.",
+     "ja": "まず部品を傾け、サポートを付けます。層は槽の底からはがれるので、角度があると失敗しにくいんです。"
+    },
+    {
+     "sp": "A",
+     "en": "Second, always wash and cure. Without it, parts stay soft and sticky.",
+     "ja": "次に、必ず洗浄と二次硬化を。省くと、部品は柔らかくベタついたままです。"
+    },
+    {
+     "sp": "A",
+     "en": "And third, wear gloves and keep the room aired out. Liquid resin can irritate skin.",
+     "ja": "そして手袋と換気。液体のレジンは肌に刺激があります。"
+    },
+    {
+     "sp": "B",
+     "en": "Good habits before good prints.",
+     "ja": "いいプリントの前に、いい習慣ですね。"
+    }
+   ]
+  },
+  {
+   "kind": "cards",
+   "chapter": "What's next",
+   "heading": "Three things to watch",
+   "heading_ja": "次に注目すべき3つのこと",
+   "numbered": true,
+   "cards": [
+    {
+     "icon": "cube",
+     "title": "Bigger machines",
+     "title_ja": "大型化",
+     "body": "Large resin printers at home prices.",
+     "body_ja": "大型機がより手頃に",
+     "at": 1
+    },
+    {
+     "icon": "eye",
+     "title": "Finer screens",
+     "title_ja": "高精細化",
+     "body": "More pixels, smaller details.",
+     "body_ja": "画素が増え、細部がきれいに",
+     "at": 2
+    },
+    {
+     "icon": "spark",
+     "title": "New resins",
+     "title_ja": "新しい材料",
+     "body": "Tough, flexible, rubber-like.",
+     "body_ja": "強い・しなやか・ゴム状",
+     "at": 3
+    }
+   ],
+   "lines": [
+    {
+     "sp": "B",
+     "en": "What should we watch next?",
+     "ja": "次に注目すべき点は？"
+    },
+    {
+     "sp": "A",
+     "en": "First, bigger machines. Large resin printers are now sold through ordinary shops.",
+     "ja": "ひとつ目は大型化。大型の光造形機が、普通の販売店で買えるようになりました。"
+    },
+    {
+     "sp": "A",
+     "en": "Second, finer screens. More pixels keep making small details sharper.",
+     "ja": "ふたつ目は高精細化。画素が増え、細部がますますきれいになっています。"
+    },
+    {
+     "sp": "A",
+     "en": "Third, new resins. Last month, Dunlop entered the market with a rubber-like material, made with the Korean company CARIMA.",
+     "ja": "みっつ目は新材料。先月はダンロップが、韓国CARIMAとゴム状の材料で参入しました。"
+    }
+   ]
+  },
+  {
+   "kind": "cards",
+   "chapter": "Recap",
+   "heading": "Recap",
+   "heading_ja": "まとめ",
+   "numbered": true,
+   "cards": [
+    {
+     "icon": "sun",
+     "title": "Light hardens it",
+     "title_ja": "光で固まる",
+     "body": "UV turns liquid resin solid.",
+     "body_ja": "紫外線で液体が固体に",
+     "at": 1
+    },
+    {
+     "icon": "layers",
+     "title": "Slice by slice",
+     "title_ja": "1層ずつ",
+     "body": "A screen shows each layer.",
+     "body_ja": "画面が層の形を映す",
+     "at": 1
+    },
+    {
+     "icon": "drop",
+     "title": "Finish it",
+     "title_ja": "仕上げが大事",
+     "body": "Wash, cure, stay safe.",
+     "body_ja": "洗浄・硬化・安全",
+     "at": 1
+    }
+   ],
+   "lines": [
+    {
+     "sp": "B",
+     "en": "Quick recap?",
+     "ja": "まとめると？"
+    },
+    {
+     "sp": "A",
+     "en": "UV light hardens liquid resin. A screen shows each slice, so the part grows layer by layer. And washing and curing finish the job.",
+     "ja": "紫外線が液体レジンを固め、画面が各層の形を映して、部品は1層ずつ育ちます。仕上げは洗浄と硬化です。"
+    },
+    {
+     "sp": "B",
+     "en": "Light, layers, and a good wash.",
+     "ja": "光と、層と、しっかり洗浄ですね。"
+    }
+   ]
+  },
+  {
+   "kind": "end",
+   "chapter": "End",
+   "next": "Next: what happens when a website goes down",
+   "next_ja": "次回：ウェブサイトが落ちるとき、何が起きている？",
+   "lines": [
+    {
+     "sp": "A",
+     "en": "That's Behind the Headlines, from MK Production Lab. Next time: what really happens when a website goes down.",
+     "ja": "MK Production Labの「ニュースの裏側」でした。次回は、ウェブサイトが落ちるとき何が起きているか、です。"
+    }
+   ]
+  }
+ ],
+ "review": {
+  "status": "ready for Shuhei",
+  "notes": [
+   "Fact check: the hook (SK Honpo pre-orders for Phrozen's Sonic Mighty Revo 16K MAX) was covered by 4 outlets per News Watch 2026-12-06. No specs (size, price, pixel count) are stated, because I couldn't confirm them; '16K' is explained only as screen resolution.",
+   "Process (UV LCD mask, bottom-up, build plate lifts, peel, wash and post-cure) is general MSLA knowledge. 0.05 mm is given as 'a common' layer height (typical range is about 0.03–0.1 mm). 1 cm ≈ 200 layers follows from that.",
+   "'Same time per layer for 1 or 20 parts' holds for screen-based MSLA (the whole layer is exposed at once); the line says 'about'.",
+   "Dunlop + CARIMA rubber-like material: News Watch 2026-11-25 (Response).",
+   "Safety: gloves and ventilation, framed as a habit; no medical advice.",
+   "Beginner: resin, UV and build plate are explained; one analogy (flip book).",
+   "Japanese: subtitles at most 60 characters; terms as in Japanese media (光造形, 二次硬化, 造形台).",
+   "Rights: no outside images or logos; company names are plain text; the end card says the voices are synthetic.",
+   "Viewer: the hook asks 'how does light make a solid part?'; about 3.5 minutes. The pillar differs from ep002."
+  ]
+ }
+}
