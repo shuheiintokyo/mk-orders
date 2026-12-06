@@ -1,0 +1,167 @@
+{
+  "_note": "Edit freely. Each subject has RSS/Atom feeds and Hacker News keywords. Google News search feeds are a good way to add any topic: https://news.google.com/rss/search?q=<words>&hl=ja&gl=JP&ceid=JP:ja Each subject key must match its Notion subpage title under MK Production · News Watch; notion_page is that page's ID. Retired 2026-11-23: Plastics & molding, App & web dev (pages kept as archive).",
+  "3D printing & materials": {
+    "notion_page": "4212e44d461081e29b38f04e47fd59b8",
+    "feeds": [
+      [
+        "Formlabs official site (Google News)",
+        "https://news.google.com/rss/search?q=site:formlabs.com&hl=en-US&gl=US&ceid=US:en"
+      ],
+      [
+        "Formlabs (Google News)",
+        "https://news.google.com/rss/search?q=Formlabs&hl=en-US&gl=US&ceid=US:en"
+      ],
+      [
+        "Formlabs software & resins (Google News)",
+        "https://news.google.com/rss/search?q=Formlabs+(PreForm+OR+Dashboard+OR+resin+OR+%22Form+Studio%22)&hl=en-US&gl=US&ceid=US:en"
+      ],
+      [
+        "Formlabs・フォームラボ (Google News JP)",
+        "https://news.google.com/rss/search?q=Formlabs+OR+%E3%83%95%E3%82%A9%E3%83%BC%E3%83%A0%E3%83%A9%E3%83%9C&hl=ja&gl=JP&ceid=JP:ja"
+      ],
+      [
+        "光造形 (Google News JP)",
+        "https://news.google.com/rss/search?q=%E5%85%89%E9%80%A0%E5%BD%A2+3D%E3%83%97%E3%83%AA%E3%83%B3%E3%82%BF%E3%83%BC&hl=ja&gl=JP&ceid=JP:ja"
+      ],
+      [
+        "3Dプリンター 国内市場 (Google News JP)",
+        "https://news.google.com/rss/search?q=3D%E3%83%97%E3%83%AA%E3%83%B3%E3%82%BF%E3%83%BC+%28%E7%99%BA%E5%A3%B2+OR+%E5%9B%BD%E5%86%85+OR+%E6%96%B0%E8%A3%BD%E5%93%81%29&hl=ja&gl=JP&ceid=JP:ja"
+      ],
+      [
+        "Resin & 3D printing materials (Google News)",
+        "https://news.google.com/rss/search?q=%223D+printing%22+%28resin+OR+photopolymer+OR+material%29&hl=en-US&gl=US&ceid=US:en"
+      ],
+      [
+        "樹脂・プラスチック (Google News JP)",
+        "https://news.google.com/rss/search?q=%E6%A8%B9%E8%84%82+%E3%83%97%E3%83%A9%E3%82%B9%E3%83%81%E3%83%83%E3%82%AF&hl=ja&gl=JP&ceid=JP:ja"
+      ],
+      [
+        "Plastics Today",
+        "https://www.plasticstoday.com/rss.xml"
+      ],
+      [
+        "3D프린팅 (Google News KR)",
+        "https://news.google.com/rss/search?q=3D%ED%94%84%EB%A6%B0%ED%8C%85+OR+3D%ED%94%84%EB%A6%B0%ED%84%B0&hl=ko&gl=KR&ceid=KR:ko"
+      ],
+      [
+        "3D打印 (Google News CN)",
+        "https://news.google.com/rss/search?q=3D%E6%89%93%E5%8D%B0&hl=zh-CN&gl=CN&ceid=CN:zh-Hans"
+      ],
+      [
+        "3D列印 (Google News TW)",
+        "https://news.google.com/rss/search?q=3D%E5%88%97%E5%8D%B0&hl=zh-TW&gl=TW&ceid=TW:zh-Hant"
+      ],
+      [
+        "3D Printing Industry",
+        "https://3dprintingindustry.com/feed/"
+      ],
+      [
+        "VoxelMatters",
+        "https://www.voxelmatters.com/feed/"
+      ]
+    ],
+    "hn_keywords": [
+      "Formlabs",
+      "3D printing"
+    ]
+  },
+  "AI × design engineering": {
+    "notion_page": "4212e44d461081da91a5f52eb54aac8c",
+    "feeds": [
+      [
+        "Text/prompt-to-CAD (Google News)",
+        "https://news.google.com/rss/search?q=%22text-to-CAD%22+OR+%22prompt-to-CAD%22+OR+%22AI+CAD%22&hl=en-US&gl=US&ceid=US:en"
+      ],
+      [
+        "SolidWorks AI (Google News)",
+        "https://news.google.com/rss/search?q=SolidWorks+%28AI+OR+%22generative%22%29&hl=en-US&gl=US&ceid=US:en"
+      ],
+      [
+        "Autodesk Fusion AI (Google News)",
+        "https://news.google.com/rss/search?q=%22Autodesk+Fusion%22+OR+%22Autodesk+AI%22&hl=en-US&gl=US&ceid=US:en"
+      ],
+      [
+        "MSC Adams / Hexagon (Google News)",
+        "https://news.google.com/rss/search?q=%22MSC+Adams%22+OR+%22Hexagon%22+%28simulation+AI%29&hl=en-US&gl=US&ceid=US:en"
+      ],
+      [
+        "Moi Composites (Google News)",
+        "https://news.google.com/rss/search?q=%22Moi+Composites%22+OR+%22continuous+fiber%22+3D+printing&hl=en-US&gl=US&ceid=US:en"
+      ],
+      [
+        "AI設計・CAD (Google News JP)",
+        "https://news.google.com/rss/search?q=%E7%94%9F%E6%88%90AI+%28%E8%A8%AD%E8%A8%88+OR+CAD%29&hl=ja&gl=JP&ceid=JP:ja"
+      ]
+    ],
+    "hn_keywords": [
+      "CAD"
+    ]
+  },
+  "Generative AI dev": {
+    "notion_page": "4192e44d4610816799a7d23003543000",
+    "feeds": [
+      [
+        "Anthropic (Google News)",
+        "https://news.google.com/rss/search?q=Anthropic+Claude&hl=en-US&gl=US&ceid=US:en"
+      ],
+      [
+        "Claude Code releases",
+        "https://github.com/anthropics/claude-code/releases.atom"
+      ],
+      [
+        "OpenAI",
+        "https://openai.com/news/rss.xml"
+      ],
+      [
+        "Google DeepMind",
+        "https://deepmind.google/blog/rss.xml"
+      ],
+      [
+        "Google AI blog",
+        "https://blog.google/technology/ai/rss/"
+      ],
+      [
+        "Hugging Face",
+        "https://huggingface.co/blog/feed.xml"
+      ],
+      [
+        "Simon Willison",
+        "https://simonwillison.net/atom/everything/"
+      ],
+      [
+        "生成AI (Google News JP)",
+        "https://news.google.com/rss/search?q=%E7%94%9F%E6%88%90AI&hl=ja&gl=JP&ceid=JP:ja"
+      ],
+      [
+        "Google Colab blog",
+        "https://medium.com/feed/google-colab"
+      ],
+      [
+        "Google Colab GPU (Google News)",
+        "https://news.google.com/rss/search?q=%22Google+Colab%22+%28GPU+OR+AI%29&hl=en-US&gl=US&ceid=US:en"
+      ],
+      [
+        "Vercel changelog",
+        "https://vercel.com/atom"
+      ],
+      [
+        "Supabase blog",
+        "https://supabase.com/rss.xml"
+      ],
+      [
+        "Apple Developer news",
+        "https://developer.apple.com/news/rss/news.rss"
+      ]
+    ],
+    "hn_keywords": [
+      "Claude",
+      "Anthropic",
+      "LLM",
+      "OpenAI",
+      "Gemini",
+      "Colab",
+      "Supabase",
+      "Vercel"
+    ]
+  }
+}
