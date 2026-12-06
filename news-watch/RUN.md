@@ -9,6 +9,8 @@ which stopped whenever the Mac was off.
 The cloud environment "mk-orders" allows the feed hosts in `news_sources.json` plus
 `hn.algolia.com`. If you add a source on a new host, add that host to the environment too,
 or that source will show under "Sources that failed".
+Known: the "Claude Code releases" GitHub feed is always blocked in cloud sessions (GitHub access is
+limited to the attached repos); read https://github.com/anthropics/claude-code/releases with WebFetch instead.
 
 ## Steps
 
