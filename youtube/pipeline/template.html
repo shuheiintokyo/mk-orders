@@ -37,6 +37,24 @@ h2 .ja{display:block;font-size:34px;font-weight:700;color:var(--mu);margin-top:1
 .row{display:flex;gap:36px}
 .c .ic{margin:0 auto}
 .mu{color:var(--mu)}
+/* ---- "explainer" theme (from ep002): navy frame, one white panel, red as the only highlight ---- */
+body.ex{--bg:#0d1526;--tx:#14213d;--mu:#6b7385;--card:#f2f3f6;--line:#dde0e7;--y:#d7263d;--o:#d7263d;--p:#d7263d;--v:#14213d;--g:#d7263d;--red:#d7263d}
+body.ex .blob,body.ex #waves,body.ex #motif{display:none}
+body.ex #dots{background-image:radial-gradient(rgba(255,255,255,.05) 1.5px,transparent 1.6px)}
+body.ex #panel{display:block}
+body.ex #top{color:#fff}
+body.ex .chap{color:#c9cfdc;border-color:rgba(255,255,255,.18)}
+body.ex .badge i,body.ex .num{color:#fff}
+body.ex #sub .box{background:rgba(8,12,24,.86);border-color:rgba(255,255,255,.14)}
+body.ex #sub .jp{color:#fff}
+body.ex .card{border-width:2px}
+body.ex .cd{padding:24px 30px!important} body.ex .cd>div:nth-child(2){margin-top:14px!important} body.ex .cd>div:nth-child(4){margin-top:10px!important}
+body.ex #stage .row{margin-top:26px!important} body.ex #ft{margin-top:16px!important}
+#panel{display:none;position:absolute;left:64px;right:64px;top:118px;height:690px;background:#fff;border-radius:26px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+#kb{position:absolute;right:84px;top:136px;background:#fff;border:2px solid var(--line);border-left:8px solid var(--red);padding:4px 16px 5px 12px;font-size:24px;font-weight:900;color:var(--tx);border-radius:0 10px 10px 0;opacity:0;z-index:2}
+.cap{position:absolute;left:0;top:562px;font-size:44px;font-weight:900;color:var(--tx);padding-bottom:6px;border-bottom:5px solid var(--red)}
+.cap b{color:var(--red)} .cap .ja{font-size:30px;color:var(--mu);margin-left:20px;font-weight:700}
+.hl{color:var(--red)}
 </style></head>
 <body>
 <div id="bg">
@@ -47,6 +65,7 @@ h2 .ja{display:block;font-size:34px;font-weight:700;color:var(--mu);margin-top:1
   <svg id="waves" viewBox="0 0 1920 1080"></svg>
   <svg id="motif" viewBox="0 0 1920 1080" style="position:absolute;inset:0"></svg>
 </div>
+<div id="panel"></div><div id="kb"></div>
 <div id="top"><div class="badge"><i>MK</i><span id="series"></span></div><div class="chap" id="chap"></div></div>
 <div id="stage"></div>
 <div id="sub"><div class="box" id="subbox"><div class="who" id="who"></div><div class="jp" id="jp"></div></div></div>
@@ -70,6 +89,9 @@ const ICON = {
   lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
   cube:'<path d="M12 2.5l8.5 4.8v9.4L12 21.5l-8.5-4.8V7.3z"/><path d="M3.5 7.3L12 12l8.5-4.7M12 12v9.5"/>',
   printer:'<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',
+  layers:'<path d="M12 3l9 4.5-9 4.5-9-4.5z"/><path d="M3 12l9 4.5 9-4.5M3 16.5L12 21l9-4.5"/>',
+  drop:'<path d="M12 3c3.5 4.5 6 7.6 6 10.8A6 6 0 0 1 6 13.8C6 10.6 8.5 7.5 12 3z"/>',
   hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11M11 10.5V4a1.5 1.5 0 0 1 3 0v7M14 10.5V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-2.5 0-4-1.2-5.5-3.5L3.8 14a1.5 1.5 0 0 1 2.6-1.5L8 15"/>'
 };
 const icon = (n, cls='') => `<div class="ic ${cls}"><svg viewBox="0 0 24 24">${ICON[n]||ICON.spark}</svg></div>`;
@@ -83,6 +105,7 @@ function lineStart(si, li){ const s = TM.scenes[si]; if(li <= 0 || !s.lines[li])
 
 function init(ep, tm){
   EP = ep; TM = tm;
+  if (ep.theme === 'explainer') document.body.classList.add('ex');
   document.getElementById('series').textContent = `${ep.series} · #${ep.number}`;
   document.getElementById('prog').innerHTML = ep.scenes.map(()=>'<div><b></b></div>').join('');
   // waves: a few flowing lines in brand colours
@@ -207,6 +230,146 @@ const UPDATE = {
   end(s, si, t){ ['e1','e2','e3','e4','e5'].forEach((id,i)=>ap(q(id), t, lineStart(si,0)+i*.3)); }
 };
 const q = id => document.getElementById(id);
+// ---- Explainer kinds (ep002+): one idea per slide, numbers arrive one beat at a time.
+const RED = '#d7263d', NAVY = '#14213d', GREY = '#aeb4c2';
+const capHTML = s => s.caption ? `<div class="a cap" id="cap">${s.caption.replace(/\*(.+?)\*/g,'<b>$1</b>')}<span class="ja">${s.caption_ja||''}</span></div>` : '';
+const CH = {x0:150, x1:1600, y0:480, h:290};   // chart box inside the 1680×660 stage
+function demandAt(h){ return .10 + .38*Math.exp(-(((h-10)/2.6)**2)) + .62*Math.exp(-(((h-15.5)/2.8)**2)) + .12*Math.exp(-(((h-20.5)/1.8)**2)); }
+function smoothAt(h, cap){ // same day, peak clipped to just under the cap and the rest spread into the evening
+  return Math.min(demandAt(h), cap*.96) + .20*Math.exp(-(((h-19.5)/2.4)**2)) + .08*Math.exp(-(((h-8)/2)**2)); }
+const hx = h => CH.x0 + (CH.x1-CH.x0)*h/24, vy = v => CH.y0 - CH.h*v;
+Object.assign(BUILD, {
+  demand(s){ return `<h2 class="a" id="hd">${s.heading}<span class="ja">${s.heading_ja}</span></h2>
+    <svg id="dg" viewBox="0 0 1680 660" style="position:absolute;inset:0;width:1680px;height:660px;font-family:N"></svg>${capHTML(s)}`; },
+  meter(s){
+    const m = s.meters.map((x,i)=>`<div class="a" id="mr${i}" style="position:absolute;left:40px;right:40px;top:${215+i*150}px;display:flex;align-items:center;gap:30px">
+      <div style="width:250px;text-align:right"><div style="font-size:42px;font-weight:900">${x.label}</div><div class="mu" style="font-size:28px;font-weight:700">${x.label_ja}</div></div>
+      <div style="flex:1;display:flex;gap:10px">${[...Array(10)].map((_,k)=>`<div id="mb${i}_${k}" style="flex:1;height:78px;border-radius:12px;border:3px solid ${GREY};background:#fff"></div>`).join('')}</div>
+      <div id="mt${i}" style="width:250px;font-size:38px;font-weight:900"></div></div>`).join('');
+    return `<h2 class="a" id="hd">${s.heading}<span class="ja">${s.heading_ja}</span></h2>${m}${capHTML(s)}`; },
+  bars(s){ return `<h2 class="a" id="hd">${s.heading}<span class="ja">${s.heading_ja}</span></h2>
+    <svg id="bg2" viewBox="0 0 1680 660" style="position:absolute;inset:0;width:1680px;height:660px;font-family:N"></svg>${capHTML(s)}`; }
+});
+Object.assign(UPDATE, {
+  demand(s, si, t){
+    ap(q('hd'), t, lineStart(si,0));
+    const T = k => lineStart(si, k);
+    const kOne = s.one_at!=null ? ease((t-T(s.one_at)-.3)/.6) : 0, kDay = clamp((t-T(s.day_at)-(s.day_at?0.3:0.2))/(s.day_at?2.4:1.0)),
+          kCap = ease((t-T(s.cap_at)-(s.cap_at?0.4:0.8))/.7), kPk = ease((t-T(s.peak_at)-.3)/.8),
+          kSm = s.smooth_at!=null ? ease((t-T(s.smooth_at)-.5)/2.2) : 0, cap = .62;
+    let g = `<line x1="${CH.x0}" y1="${CH.y0}" x2="${CH.x1}" y2="${CH.y0}" stroke="${NAVY}" stroke-width="3"/>`;
+    [0,6,12,18,24].forEach(h=> g += `<line x1="${hx(h)}" y1="${CH.y0}" x2="${hx(h)}" y2="${CH.y0+12}" stroke="${NAVY}" stroke-width="3"/><text x="${hx(h)}" y="${CH.y0+50}" text-anchor="middle" font-size="30" font-weight="700" fill="${NAVY}">${h}:00</text>`);
+    g += `<text x="${CH.x0-20}" y="${vy(.5)}" text-anchor="end" font-size="28" font-weight="700" fill="#6b7385" transform="rotate(-90 ${CH.x0-30} ${vy(.5)})">use · 利用量</text>`;
+    // the curve, drawn left to right as kDay grows
+    const N = 96, hEnd = 24*kDay, P = [];
+    for (let i=0;i<=N;i++){ const h = 24*i/N; if (h > hEnd + 1e-6) break; const v = demandAt(h)*(1-kSm) + smoothAt(h,cap)*kSm; P.push([hx(h), vy(v), v, h]); }
+    if (P.length > 1){
+      const d = P.map((p,i)=>`${i?'L':'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
+      g += `<path d="${d} L${P[P.length-1][0].toFixed(1)} ${CH.y0} L${P[0][0]} ${CH.y0} Z" fill="${NAVY}" fill-opacity=".08"/>`;
+      if (kPk > 0){ // part above the chip line in red
+        const top = P.map((p,i)=>`${i?'L':'M'}${p[0].toFixed(1)} ${Math.min(p[1], vy(cap)).toFixed(1)}`).join(' ');
+        g += `<path d="${top} L${P[P.length-1][0].toFixed(1)} ${vy(cap)} L${P[0][0]} ${vy(cap)} Z" fill="${RED}" fill-opacity="${(.85*kPk).toFixed(2)}"/>`; }
+      g += `<path d="${d}" fill="none" stroke="${NAVY}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>`;
+      if (kDay < 1) g += `<circle cx="${P[P.length-1][0]}" cy="${P[P.length-1][1]}" r="11" fill="${NAVY}"/>`;
+      if (kDay > .5 && !s.smooth_at) g += `<text x="${hx(.6)}" y="${vy(.33)}" font-size="34" font-weight="900" fill="${NAVY}" opacity="${clamp((kDay-.5)*3)}">millions of people · 何百万人</text>`;
+    }
+    if (kOne > 0 && kDay <= 0){ // one question = one small block of GPU time
+      const x = hx(9), y = vy(.16);
+      g += `<g opacity="${kOne}"><rect x="${x-26}" y="${y-26}" width="52" height="52" rx="10" fill="${NAVY}"/><path d="M${x-12} ${y} h24 M${x} ${y-12} v24" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+        <text x="${x+50}" y="${y+12}" font-size="36" font-weight="900" fill="${NAVY}">1 question ≈ a few seconds of GPU</text>
+        <text x="${x+50}" y="${y+56}" font-size="28" font-weight="700" fill="#6b7385">質問1回＝GPU数秒分</text></g>`; }
+    if (kCap > 0){ const y = vy(cap), w = (CH.x1-CH.x0)*kCap;
+      g += `<line x1="${CH.x0}" y1="${y}" x2="${CH.x0+w}" y2="${y}" stroke="${NAVY}" stroke-width="5" stroke-dasharray="18 12"/>
+        <text x="${CH.x0+14}" y="${y-18}" text-anchor="start" font-size="32" font-weight="900" fill="${NAVY}" opacity="${kCap}">GPUs available · GPUの数</text>`; }
+    if (kPk > 0 && kSm < .9){ const xp = hx(15.5), yp = vy(demandAt(15.5)*(1-kSm)+smoothAt(15.5,cap)*kSm);
+      g += `<g opacity="${(kPk*(1-kSm)).toFixed(2)}"><line x1="${xp+20}" y1="${yp-6}" x2="${xp+150}" y2="${yp-50}" stroke="${RED}" stroke-width="4"/>
+        <text x="${xp+160}" y="${yp-56}" font-size="40" font-weight="900" fill="${RED}">Not enough chips</text><text x="${xp+160}" y="${yp-16}" font-size="28" font-weight="700" fill="${RED}">チップが足りない</text></g>`; }
+    if (kSm > .3) g += `<g opacity="${clamp((kSm-.3)*2)}"><path d="M${hx(15.5)} ${vy(.98)} C ${hx(17)} ${vy(1.02)}, ${hx(18.5)} ${vy(.86)}, ${hx(19.4)} ${vy(.66)}" fill="none" stroke="${RED}" stroke-width="5" stroke-dasharray="4 10" stroke-linecap="round"/>
+        <path d="M${hx(19.4)-18} ${vy(.70)} L${hx(19.4)} ${vy(.64)} L${hx(19.4)+2} ${vy(.74)}" fill="none" stroke="${RED}" stroke-width="5" stroke-linecap="round"/>
+        <text x="${hx(19.8)}" y="${vy(.92)}" font-size="34" font-weight="900" fill="${RED}">spread out · 分散</text></g>`;
+    q('dg').innerHTML = g;
+    if (s.caption) ap(q('cap'), t, T(s.caption_at)+.3, .6, 20);
+  },
+  meter(s, si, t){
+    ap(q('hd'), t, lineStart(si,0)); const T = k => lineStart(si, k);
+    const tf = T(s.fill_at), tc = T(s.cap_at), tr = tc + 2.6;
+    s.meters.forEach((m,i)=>{
+      ap(q('mr'+i), t, T(1)+.3+i*.5, .6, 0);
+      // fill in steps (one block per "message"), 5-hour meter reaches 10/10 at the cap beat
+      let lvl = clamp((t - tf - .4)/Math.max(1, tc - tf + .6)) * 10 * m.rate;
+      lvl = Math.floor(lvl + 1e-6);
+      let reset = 0; if (i === 0) { reset = ease((t - tr)/.9); }
+      const full = lvl >= 10 && reset < .5;
+      const shown = reset > .5 ? 0 : lvl;
+      for (let k=0;k<10;k++){ const b = q(`mb${i}_${k}`), on = k < shown;
+        b.style.background = on ? (full ? RED : NAVY) : '#fff'; b.style.borderColor = on ? (full ? RED : NAVY) : GREY; }
+      const mt = q('mt'+i);
+      if (i === 0 && full) mt.innerHTML = `<span style="color:${RED}">Full · 上限</span>`;
+      else if (i === 0 && reset > .5) mt.innerHTML = `<span class="mu" style="font-size:30px">reset · リセット</span>`;
+      else mt.innerHTML = t > tf ? `${shown}<span class="mu" style="font-size:28px"> / 10</span>` : '';
+    });
+    if (s.caption) ap(q('cap'), t, T(s.caption_at)+.3, .6, 20);
+  },
+  bars(s, si, t){
+    ap(q('hd'), t, lineStart(si,0)); const T = k => lineStart(si, k);
+    const X0 = 420, X1 = 1560, sx = v => X0 + (X1-X0)*v/s.max;
+    let g = `<line x1="${X0}" y1="420" x2="${X1}" y2="420" stroke="${NAVY}" stroke-width="3"/>`;
+    [0,40,80,120,160].forEach(v=> g += `<text x="${sx(v)}" y="458" text-anchor="middle" font-size="28" font-weight="700" fill="${NAVY}">${v}</text>`);
+    g += `<text x="${X1}" y="500" text-anchor="end" font-size="26" font-weight="700" fill="#6b7385">${s.unit}</text>`;
+    g += `<text x="0" y="500" font-size="22" fill="#6b7385">${s.note}</text>`;
+    const ys = [225, 335];
+    s.bars.forEach((b,i)=>{
+      const k = ease((t - T(b.at) - .3)/1.4), lab = clamp((t - T(b.at))/.5), y = ys[i], col = b.red ? RED : NAVY;
+      g += `<g opacity="${lab}"><text x="${X0-30}" y="${y+4}" text-anchor="end" font-size="40" font-weight="900" fill="${NAVY}">${b.label}</text>
+        <text x="${X0-30}" y="${y+42}" text-anchor="end" font-size="26" font-weight="700" fill="#6b7385">${b.label_ja}</text>
+        <rect x="${X0}" y="${y-30}" width="${(sx(b.lo)-X0)*k}" height="60" fill="${col}" fill-opacity=".18"/>
+        <rect x="${sx(b.lo)}" y="${y-30}" width="${Math.max(0,(sx(b.hi)-sx(b.lo))*k)}" height="60" rx="8" fill="${col}"/>
+        <text x="${sx(b.lo)+(sx(b.hi)-sx(b.lo))*k+18}" y="${y+14}" font-size="40" font-weight="900" fill="${col}" opacity="${clamp(k*2-1)}">${b.lo}–${b.hi}</text></g>`;
+    });
+    const ks = ease((t - T(s.span_at) - .2)/.7);
+    if (ks > 0){ const xa = sx(s.bars[0].hi), xb = sx(s.bars[1].hi), y = 160;
+      g += `<g opacity="${ks}"><line x1="${xa}" y1="${y-18}" x2="${xa}" y2="${y+18}" stroke="${RED}" stroke-width="5"/><line x1="${xb}" y1="${y-18}" x2="${xb}" y2="${y+18}" stroke="${RED}" stroke-width="5"/>
+        <line x1="${xa+6}" y1="${y}" x2="${xa+6+(xb-xa-12)*ks}" y2="${y}" stroke="${RED}" stroke-width="5"/>
+        <path d="M${xa+22} ${y-12} L${xa+6} ${y} L${xa+22} ${y+12} M${xb-22} ${y-12} L${xb-6} ${y} L${xb-22} ${y+12}" fill="none" stroke="${RED}" stroke-width="5"/>
+        <text x="${(xa+xb)/2}" y="${y-28}" text-anchor="middle" font-size="64" font-weight="900" fill="${RED}">${s.span}</text></g>`; }
+    q('bg2').innerHTML = g;
+    if (s.caption) ap(q('cap'), t, T(s.caption_at)+.3, .6, 20);
+  }
+});
+
+Object.assign(BUILD, {
+  layers(s){ return `<h2 class="a" id="hd">${s.heading}<span class="ja">${s.heading_ja}</span></h2>
+    <svg id="ly" viewBox="0 0 1680 660" style="position:absolute;inset:0;width:1680px;height:660px;font-family:N"></svg>${capHTML(s)}`; }
+});
+Object.assign(UPDATE, {
+  layers(s, si, t){
+    ap(q('hd'), t, lineStart(si,0)); const T = k => lineStart(si, k);
+    // a small vase-like part grows bottom-up, one slice per beat; then one slice is pulled out and measured
+    const N = 24, X = 420, Y0 = 460, LH = 13, kS = clamp((t - T(s.stack_at) - .3)/5.5), n = Math.floor(kS*N + 1e-6);
+    const wAt = i => 150 + 70*Math.sin(i/N*Math.PI*1.1) + 30*Math.cos(i/4.2);
+    let g = `<rect x="${X-260}" y="${Y0+4}" width="520" height="14" rx="4" fill="${NAVY}"/>`;
+    const kZ = ease((t - T(s.zoom_at) - .3)/.8), hi = Math.max(0, n-1);
+    for (let i=0;i<n;i++){ const w = wAt(i), y = Y0 - (i+1)*LH, red = kZ>0 && i===hi;
+      g += `<rect x="${X-w/2}" y="${y}" width="${w}" height="${LH-2}" rx="3" fill="${red?RED:NAVY}" fill-opacity="${red?1:(.35+.6*i/N)}"/>`; }
+    if (n>0 && n<N) g += `<rect x="${X-260}" y="${Y0-n*LH-6}" width="520" height="3" fill="${RED}" opacity=".7"/>`;
+    g += `<text x="${X}" y="${Y0+50}" text-anchor="middle" font-size="34" font-weight="900" fill="${NAVY}" opacity="${clamp(kS*4)}">layer ${n} · ${n}層目</text>`;
+    if (kZ>0){ // zoom box: one slice, measured with a red span arrow
+      const y = Y0 - n*LH, bx = 860, by = 140, bw = 640, bh = 130;
+      g += `<g opacity="${kZ}"><path d="M${X+wAt(hi)/2+6} ${y+5} L${bx} ${by+bh/2}" stroke="${RED}" stroke-width="3" stroke-dasharray="6 8"/>
+        <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="10" fill="${RED}"/>
+        <line x1="${bx+bw+40}" y1="${by}" x2="${bx+bw+40}" y2="${by+bh}" stroke="${RED}" stroke-width="5"/>
+        <path d="M${bx+bw+28} ${by+16} L${bx+bw+40} ${by} L${bx+bw+52} ${by+16} M${bx+bw+28} ${by+bh-16} L${bx+bw+40} ${by+bh} L${bx+bw+52} ${by+bh-16}" fill="none" stroke="${RED}" stroke-width="5"/>
+        <text x="${bx+bw/2}" y="${by+bh/2+22}" text-anchor="middle" font-size="64" font-weight="900" fill="#fff">0.05 mm</text>
+        <text x="${bx}" y="${by+bh+52}" font-size="32" font-weight="700" fill="#6b7385">one layer · thinner than paper · 紙1枚より薄い</text></g>`; }
+    const kC = ease((t - T(s.count_at) - .3)/.8);
+    if (kC>0) g += `<g opacity="${kC}"><text x="1180" y="470" text-anchor="middle" font-size="96" font-weight="900" fill="${NAVY}">1 cm = <tspan fill="${RED}">200</tspan></text>
+        <text x="1180" y="515" text-anchor="middle" font-size="32" font-weight="700" fill="#6b7385">layers · 層</text></g>`;
+    q('ly').innerHTML = g;
+    if (s.caption) ap(q('cap'), t, T(s.caption_at)+.3, .6, 20);
+  }
+});
+const BADGE = { model:'Model · 模式', real:'Real data · 実データ' };
+
 
 // ---- Background motifs: quiet line drawings that match the topic of each section.
 // Low contrast on purpose: they give a sense of place without pulling the eye from the content.
@@ -285,6 +448,7 @@ function render(t){
   // scene fade in/out
   const sc = q('stage').firstChild; sc.style.opacity = Math.min(clamp((t - tm.start)/.4), clamp((tm.end - t)/.35));
   UPDATE[s.kind](s, si, t);
+  const kb = q('kb'); if (s.badge){ kb.textContent = BADGE[s.badge]; kb.style.opacity = sc.style.opacity; } else kb.style.opacity = 0;
 
   // subtitle (Japanese, burned in)
   let li = -1; tm.lines.forEach((l,i)=>{ if (t >= l.start - .05 && t <= l.end + .25) li = i; });

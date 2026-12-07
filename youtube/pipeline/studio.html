@@ -256,7 +256,12 @@ function drawWall(t,shot){
   wx.strokeStyle='rgba(255,255,255,.12)'; wx.lineWidth=2;
   for(let i=0;i<14;i++){ wx.beginPath(); for(let x=0;x<=2048;x+=32){ const y=320+i*18-120+40*Math.sin(x/220+t*.6+i); x?wx.lineTo(x,y):wx.moveTo(x,y);} wx.stroke(); }
   wx.fillStyle='#fff'; wx.font='900 120px N'; wx.textAlign='center'; wx.textBaseline='middle';
-  wx.font='900 84px N'; if(shot!=='ots') wx.fillText(HEAD[shot]||'', 1024, 120);
+  const bd=BOARD&&BOARD.img;
+  if(bd){ // chart sign: the slide the viewer just saw, framed on the LED wall (ep003+)
+    const h=420, w=Math.round(h*bd.width/bd.height), x=1024-w/2, y=170, k=BOARD.k*.94;
+    wx.globalAlpha=k; wx.fillStyle='rgba(0,0,0,.35)'; wx.fillRect(x-6,y+10,w+12,h+10);
+    wx.fillStyle='#fff'; wx.fillRect(x-10,y-10,w+20,h+20); wx.drawImage(bd,x,y,w,h); wx.globalAlpha=1;
+  } else { wx.font='900 84px N'; if(shot!=='ots') wx.fillText(HEAD[shot]||'', 1024, 120); }
   wt.needsUpdate=true;
 }
 
@@ -272,7 +277,9 @@ const SHOT={
   promo:{p:[0,3,11],q:[0,2.4,0],f:36,d:[0,0,0]}
 };
 const ease=x=>x<0?0:x>1?1:1-Math.pow(1-x,3);
-let TL;
+let TL, BOARDS={}, BOARD=null;
+// boards: {shotIndex: dataURL} snapshots of the slide panel, set by show.js
+window.setBoards=async m=>{ await Promise.all(Object.entries(m).map(([i,u])=>new Promise(r=>{const im=new Image(); im.onload=()=>{BOARDS[i]=im;r();}; im.onerror=r; im.src=u;}))); };
 window.init=tl=>{TL=tl; const $=id=>document.getElementById(id);
   if(tl.promo){ $('pk').firstChild.textContent=tl.promo.kicker; $('ph').textContent=tl.promo.head; $('pq').textContent=tl.promo.q; }
   if(tl.ticker) $('run').textContent=tl.ticker.repeat(3);
@@ -285,6 +292,7 @@ window.render=t=>{
   const k=shot==='sting'?ease(u):(u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2);
   cam.position.set(sh.p[0]+sh.d[0]*k,sh.p[1]+sh.d[1]*k,sh.p[2]+sh.d[2]*k); cam.fov=sh.f; cam.updateProjectionMatrix();
   cam.lookAt(...sh.q);
+  BOARD=BOARDS[j]?{img:BOARDS[j],k:Math.min(1,(t-X.a)/.5)}:null;
   drawWall(t,shot);
   ring.material.color.setHSL((.07+.03*Math.sin(t)),1,.6);
   animate(mia,'A',t,0); animate(ken,'B',t,1);
