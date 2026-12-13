@@ -36,7 +36,8 @@
 ## Next-episode promise
 - The `end` scene teases the next episode. The next weekly run must make that episode
   (check the previous episode's `end.next`), unless the facts changed; then say so in the hook.
-- Planned: ep004 "What happens when a website goes down" (teased in ep003; pillar Servers & networks).
+- Done: ep004 "What happens when a website goes down" (teased in ep003; pillar Servers & networks).
+- Planned: ep005 "How a passkey replaces your password" (teased in ep004; pillar Platforms & services).
 
 ## Explainer slide style (from ep002, approved by Shuhei 2026-11-29)
 - Set `"theme": "explainer"` in episode.json: navy frame, one white panel, red is the only highlight colour.
@@ -46,3 +47,9 @@
 - New kinds: `demand` (day curve vs capacity, optional `smooth_at`), `meter` (block meters that fill, cap, reset), `bars` (range bars + red span arrow).
 - `layers` (ep003): a part growing slice by slice, one slice measured with a red span, and a count (`stack_at`, `zoom_at`, `count_at`).
 - Chart sign (ep003): with the explainer theme, the LED wall behind the desk shows the slide as it was at the cut, on two-shots only (close-ups looked washed out; show.js snapshots the slide panel).
+
+## Shorts cut (ep004+)
+- After show.js: `python3 pipeline/shorts.py episodes/<ep> [scenes=0,2]` writes `out/short.mp4` (1080x1920, under 60 s).
+- Layout from the TikTok reference: fixed title band on top, the 16:9 episode in the middle, big Japanese
+  subtitles (wrapped by width) with English under them, and a "full episode on the channel" footer.
+- Default picks the hook and the first explainer scene and skips the title card; it refuses anything over 59.5 s.

@@ -1,0 +1,210 @@
+{
+ "id": "ep004",
+ "series": "Behind the Headlines",
+ "series_ja": "ニュースの裏側",
+ "number": 4,
+ "pillar": "Servers & networks",
+ "theme": "explainer",
+ "title": "What really happens when a website goes down",
+ "title_ja": "ウェブサイトが落ちるとき、何が起きている？",
+ "news": {
+  "headline": "ChatGPT web and Codex web had elevated errors for about an hour on 10 Dec 2026; OpenAI deployed a fix",
+  "source": "BleepingComputer, eSecurityPlanet, UptimeRobot incident log",
+  "url": "https://bleepingcomputer.com/news/artificial-intelligence/chatgpt-web-and-codex-are-experiencing-outages-openai-is-rolling-out-a-fix",
+  "also": [
+   "https://uptimerobot.com/is-it-down/openai/2026-12-10/",
+   "https://www.esecurityplanet.com/threats/news-chatgpt-down-openai-web-dots-work-errors-december-10-2026/"
+  ],
+  "found_in": "Web search 2026-12-13 (no outage story in News Watch this week)"
+ },
+ "speakers": {
+  "A": {"name": "Mia", "role": "guide", "voice": "af_heart", "speed": 0.95, "color": "#FF8A3D"},
+  "B": {"name": "Ken", "role": "curious learner", "voice": "am_michael", "speed": 0.98, "color": "#C04BD8"}
+ },
+ "scenes": [
+  {
+   "kind": "headline",
+   "chapter": "News",
+   "kicker": "This week's update · 今週のアップデート",
+   "headline": "ChatGPT on the web had errors for about an hour",
+   "headline_ja": "ChatGPTのウェブ版で、約1時間エラーが発生",
+   "twist": "…so what does \"down\" really mean?",
+   "twist_ja": "…「落ちる」って、本当は何が起きているの？",
+   "twist_at": 3,
+   "source": "Source: BleepingComputer, eSecurityPlanet and others, 10 Dec 2026",
+   "lines": [
+    {"sp": "A", "en": "On December tenth, ChatGPT on the web and OpenAI's Codex web app had errors for about an hour.", "ja": "12月10日、ChatGPTのウェブ版とCodexのウェブ版で、約1時間エラーが起きました。"},
+    {"sp": "B", "en": "So the whole site was down?", "ja": "サイト全体が止まったんですか？"},
+    {"sp": "A", "en": "Not quite. The page opened, but some people couldn't load old chats or projects. OpenAI found the cause and rolled out a fix.", "ja": "ページは開くのに、過去の会話などが読めない人がいました。OpenAIは原因を特定し、修正しました。"},
+    {"sp": "B", "en": "Then what does \"down\" really mean?", "ja": "じゃあ「落ちる」って、本当は何なんですか？"}
+   ]
+  },
+  {
+   "kind": "title",
+   "chapter": "Intro",
+   "lines": [
+    {"sp": "A", "en": "Welcome to Behind the Headlines. One news story, and the idea behind it, in about four minutes.", "ja": "「ニュースの裏側」へようこそ。ひとつのニュースと、その裏にある考え方を約4分で。"}
+   ]
+  },
+  {
+   "kind": "flow",
+   "chapter": "The trip",
+   "badge": "model",
+   "heading": "One click, four stops",
+   "heading_ja": "1回のクリック、4つの立ち寄り先",
+   "nodes": [
+    {"icon": "eye", "label": "Browser", "sub": "your phone"},
+    {"icon": "book", "label": "DNS", "sub": "name → address"},
+    {"icon": "server", "label": "Server", "sub": "builds the page"},
+    {"icon": "database", "label": "Database", "sub": "your data"}
+   ],
+   "nodes_at": 1,
+   "pulse_at": 1,
+   "items": [
+    {"icon": "book", "label": "Find", "label_ja": "住所を探す", "sub": "DNS lookup", "at": 2},
+    {"icon": "server", "label": "Build", "label_ja": "ページを作る", "sub": "server work", "at": 3},
+    {"icon": "database", "label": "Fetch", "label_ja": "データを取る", "sub": "your chats", "at": 4}
+   ],
+   "lines": [
+    {"sp": "B", "en": "Start simple. What happens when I open a website?", "ja": "まず基本から。サイトを開くと何が起きるんですか？"},
+    {"sp": "A", "en": "Your request makes a quick trip with a few stops. It takes less than a second.", "ja": "リクエストは、いくつかの立ち寄り先を回ります。ほんの1秒足らずです。"},
+    {"sp": "A", "en": "First, DNS. It's like a phone book that turns a name, like chatgpt dot com, into a server's address.", "ja": "まずDNS。電話帳のように、サイトの名前をサーバーの住所に変えます。"},
+    {"sp": "A", "en": "Then a server, a computer in a data centre, builds the page for you.", "ja": "次に、データセンターのコンピューター、つまりサーバーがページを作ります。"},
+    {"sp": "A", "en": "And it asks a database for your own things, like your past chats.", "ja": "そして、過去の会話などあなたのデータを、データベースから取ってきます。"}
+   ]
+  },
+  {
+   "kind": "cards",
+   "chapter": "An analogy",
+   "badge": "model",
+   "heading": "A website is like a restaurant",
+   "heading_ja": "ウェブサイトはレストランのようなもの",
+   "cards": [
+    {"icon": "book", "title": "The address", "title_ja": "住所＝DNS", "body": "How you find the door.", "body_ja": "店の場所を見つける", "at": 1},
+    {"icon": "server", "title": "The kitchen", "title_ja": "厨房＝サーバー", "body": "Cooks each order.", "body_ja": "注文ごとに調理する", "at": 2},
+    {"icon": "database", "title": "The pantry", "title_ja": "食材庫＝DB", "body": "Keeps your things.", "body_ja": "あなたのデータを保管", "at": 3}
+   ],
+   "footer": "Any stop can fail, and the rest can still work",
+   "footer_at": 4,
+   "lines": [
+    {"sp": "B", "en": "That's a lot of parts. Is there an easier way to picture it?", "ja": "部品が多いですね。もっと簡単なイメージは？"},
+    {"sp": "A", "en": "Think of a restaurant. DNS is the address, so you can find the door.", "ja": "レストランで考えましょう。DNSは住所。だから入口が見つかります。"},
+    {"sp": "A", "en": "The server is the kitchen. It cooks every order fresh.", "ja": "サーバーは厨房。注文のたびに料理を作ります。"},
+    {"sp": "A", "en": "And the database is the pantry, where everything is stored.", "ja": "データベースは食材庫。すべてがここに保管されています。"},
+    {"sp": "B", "en": "So the door can be open while the pantry is locked.", "ja": "入口は開いていても、食材庫が閉まっていることもあるんですね。"}
+   ]
+  },
+  {
+   "kind": "cards",
+   "chapter": "How it breaks",
+   "badge": "model",
+   "heading": "Three common ways a site breaks",
+   "heading_ja": "サイトが止まる、よくある3つの原因",
+   "cards": [
+    {"icon": "gear", "title": "A bad change", "title_ja": "まずい変更", "body": "A new update or setting.", "body_ja": "更新や設定の変更", "at": 1},
+    {"icon": "chat", "title": "Too many visitors", "title_ja": "アクセス集中", "body": "More orders than cooks.", "body_ja": "注文が料理人より多い", "at": 2},
+    {"icon": "plug", "title": "A shared part fails", "title_ja": "共通部品の故障", "body": "One provider, many sites.", "body_ja": "1社の不具合で多くのサイトに影響", "at": 3}
+   ],
+   "lines": [
+    {"sp": "B", "en": "So why do things break? Big companies have lots of engineers.", "ja": "なぜ壊れるんですか？大企業にはエンジニアがたくさんいますよね。"},
+    {"sp": "A", "en": "The most common cause is a change. A new update or a setting that worked in testing behaves differently for real users.", "ja": "いちばん多いのは変更です。テストでは動いた更新や設定が、本番では違う動きをします。"},
+    {"sp": "A", "en": "Second, too many visitors at once, like a rush of orders with too few cooks.", "ja": "ふたつ目はアクセス集中。料理人が足りないのに注文が殺到する状態です。"},
+    {"sp": "A", "en": "Third, a shared part fails. Many sites use the same cloud or network company, so one problem spreads.", "ja": "みっつ目は共通部品の故障。多くのサイトが同じクラウドや通信会社を使うので、影響が広がります。"}
+   ]
+  },
+  {
+   "kind": "cards",
+   "chapter": "Back to the news",
+   "badge": "real",
+   "heading": "What we know about December 10",
+   "heading_ja": "12月10日について分かっていること",
+   "cards": [
+    {"icon": "warn", "title": "Partly down", "title_ja": "一部だけ停止", "body": "Old chats and projects failed.", "body_ja": "過去の会話などが読めない", "at": 1},
+    {"icon": "calendar", "title": "About 1 hour", "title_ja": "約1時間", "body": "From about 18:30 Japan time.", "body_ja": "日本時間18時半ごろから", "at": 2},
+    {"icon": "shield", "title": "Cause not shared", "title_ja": "原因は非公表", "body": "Found, fixed, not explained.", "body_ja": "特定・修正、詳細は未公開", "at": 3}
+   ],
+   "lines": [
+    {"sp": "B", "en": "So back to the news. What actually happened?", "ja": "ニュースに戻ると、実際は何が起きたんですか？"},
+    {"sp": "A", "en": "It was a partial outage. The site opened, but features that read your saved data had errors.", "ja": "部分的な障害でした。サイトは開くのに、保存データを読む機能でエラーが出ました。"},
+    {"sp": "A", "en": "One incident tracker logged about an hour, starting around six thirty in the evening, Japan time.", "ja": "ある障害監視サイトの記録では、日本時間の夕方6時半ごろから約1時間でした。"},
+    {"sp": "A", "en": "OpenAI said it found the cause and deployed a fix, but it hasn't said publicly what the cause was.", "ja": "OpenAIは原因を特定して修正したと発表しましたが、原因の中身は公表していません。"},
+    {"sp": "B", "en": "So the door was open, but the pantry was stuck.", "ja": "入口は開いていたけど、食材庫が開かなかったんですね。"}
+   ]
+  },
+  {
+   "kind": "cards",
+   "chapter": "For makers",
+   "heading": "For small sites: three habits",
+   "heading_ja": "小さなサイトのための3つの習慣",
+   "cards": [
+    {"icon": "gear", "title": "Small changes", "title_ja": "変更は小さく", "body": "Easy to undo fast.", "body_ja": "すぐ元に戻せる", "at": 1},
+    {"icon": "eye", "title": "A free check", "title_ja": "無料の監視", "body": "An alert if it stops.", "body_ja": "止まったら通知", "at": 2},
+    {"icon": "chat", "title": "A second door", "title_ja": "もうひとつの窓口", "body": "Tell people on social.", "body_ja": "SNSでお知らせ", "at": 3}
+   ],
+   "lines": [
+    {"sp": "B", "en": "What does this mean for a small site like ours?", "ja": "私たちのような小さなサイトには、どう関係しますか？"},
+    {"sp": "A", "en": "First, make changes small, so you can undo one quickly if something breaks.", "ja": "まず、変更は小さく。壊れても、すぐ元に戻せます。"},
+    {"sp": "A", "en": "Second, use a free uptime check. It visits your site every few minutes and alerts you if it stops answering.", "ja": "次に、無料の死活監視。数分ごとにサイトを確認し、応答がなければ知らせてくれます。"},
+    {"sp": "A", "en": "And third, keep a second door, like a social account, so you can tell customers what's going on.", "ja": "そして、SNSなどもうひとつの窓口を。お客さんに状況を伝えられます。"}
+   ]
+  },
+  {
+   "kind": "cards",
+   "chapter": "What's next",
+   "heading": "Three things to watch",
+   "heading_ja": "次に注目すべき3つのこと",
+   "numbered": true,
+   "cards": [
+    {"icon": "file", "title": "Status pages", "title_ja": "ステータスページ", "body": "Faster, clearer updates.", "body_ja": "より早く、分かりやすく", "at": 1},
+    {"icon": "plug", "title": "Shared providers", "title_ja": "共通の基盤", "body": "Fewer single weak spots.", "body_ja": "一点の弱点を減らす", "at": 2},
+    {"icon": "spark", "title": "AI as a utility", "title_ja": "インフラ化するAI", "body": "Down time matters more.", "body_ja": "停止の影響が大きく", "at": 3}
+   ],
+   "lines": [
+    {"sp": "B", "en": "What should we watch next?", "ja": "次に注目すべき点は？"},
+    {"sp": "A", "en": "First, status pages. Companies post updates there, and people now expect them fast and clear.", "ja": "ひとつ目はステータスページ。障害情報を、早く分かりやすく出すことが求められています。"},
+    {"sp": "A", "en": "Second, shared providers. Sites are looking for ways not to depend on one single company.", "ja": "ふたつ目は共通の基盤。1社だけに頼らない工夫が進んでいます。"},
+    {"sp": "A", "en": "Third, AI is becoming everyday infrastructure, so even an hour of errors gets noticed.", "ja": "みっつ目は、AIが日常のインフラになりつつあること。1時間の不具合でも大きく注目されます。"}
+   ]
+  },
+  {
+   "kind": "cards",
+   "chapter": "Recap",
+   "heading": "Recap",
+   "heading_ja": "まとめ",
+   "numbered": true,
+   "cards": [
+    {"icon": "book", "title": "Many stops", "title_ja": "立ち寄り先が多い", "body": "DNS, server, database.", "body_ja": "DNS・サーバー・DB", "at": 1},
+    {"icon": "warn", "title": "Often partial", "title_ja": "多くは部分的", "body": "One stop fails, not all.", "body_ja": "全部ではなく一部が止まる", "at": 1},
+    {"icon": "gear", "title": "Change carefully", "title_ja": "変更は慎重に", "body": "Small, watched, undoable.", "body_ja": "小さく・見守り・戻せる", "at": 1}
+   ],
+   "lines": [
+    {"sp": "B", "en": "Quick recap?", "ja": "まとめると？"},
+    {"sp": "A", "en": "Opening a site is a trip through DNS, a server and a database. Down usually means one stop failed, not all of them. And most problems start with a change.", "ja": "サイトを開くと、DNS、サーバー、データベースを回ります。「落ちる」はたいてい一部の故障で、多くは変更がきっかけです。"},
+    {"sp": "B", "en": "Address, kitchen, pantry. Check all three.", "ja": "住所、厨房、食材庫。3つとも確認ですね。"}
+   ]
+  },
+  {
+   "kind": "end",
+   "chapter": "End",
+   "next": "Next: how a passkey replaces your password",
+   "next_ja": "次回：パスキーは、どうやってパスワードの代わりになる？",
+   "lines": [
+    {"sp": "A", "en": "That's Behind the Headlines, from MK Production Lab. Next time: how a passkey can replace your password.", "ja": "MK Production Labの「ニュースの裏側」でした。次回は、パスキーがパスワードの代わりになる仕組みです。"}
+   ]
+  }
+ ],
+ "review": {
+  "status": "ready for Shuhei",
+  "notes": [
+   "Promise kept: ep003's end card teased 'what happens when a website goes down'. No outage story was in News Watch this week, so the hook is the ChatGPT web / Codex web incident of 2026-12-10, covered by BleepingComputer, eSecurityPlanet and incident trackers.",
+   "Fact check: UptimeRobot's log gives 09:33–10:42 UTC (about 18:30 JST, 1h 9m); BleepingComputer says OpenAI first reported it at 5:03 AM ET. The script says 'about an hour', 'around six thirty' and attributes the timing to 'one incident tracker'.",
+   "Scope: sources list loading conversations, Projects and Codex web; mobile apps and API were not reported either way, so the script doesn't mention them.",
+   "Cause: OpenAI said it identified the cause and deployed a fix; no public root cause. The script says exactly that and does not guess.",
+   "The three causes (changes, traffic, shared providers) are general knowledge, not claims about this incident.",
+   "Beginner: DNS, server and database are each explained in plain words; one analogy (restaurant).",
+   "Japanese: subtitles at most about 60 characters.",
+   "Rights: no outside images or logos; company names as plain text; the end card says the voices are synthetic.",
+   "Pillar: Servers & networks (differs from ep003). Next promised: passkeys (Platforms & services)."
+  ]
+ }
+}
