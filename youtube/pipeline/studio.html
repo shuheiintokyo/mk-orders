@@ -88,8 +88,8 @@ const lt=new THREE.CanvasTexture(lc); lt.colorSpace=THREE.SRGBColorSpace;
 add(new THREE.PlaneGeometry(1.1,.34),new THREE.MeshBasicMaterial({map:lt}),[0,.72,1.27],[0,0,0],false);
 
 // --- anchors (v4, Dec 2026): simple modern anime design built from vector shapes on a canvas.
-// The card stands at the back edge of the desk; the desk top hides everything below canvas y ~1106,
-// so forearms are drawn folded just above that line with the hands resting together on the desk. Design notes (see Notion research):
+// The card stands at the back edge of the desk; the desk top hides everything below canvas y ~1106.
+// Hands are left out on purpose (Shuhei, 2026-12-20): the arms simply go down behind the desk. Design notes (see Notion research):
 // eyes sit below the middle of the head, about one eye-width apart; nose halfway from eyes to chin,
 // mouth just above halfway from nose to chin; hair is built from tapered clumps that fall from a parting,
 // with a soft shadow cast on the forehead and a highlight band; coloured line art, thick outside, thin inside.
@@ -296,36 +296,8 @@ function drawAnchor(a,st){
   x.save(); x.translate(hx-f*.3,hy); x.rotate(st.roll*.8); drawBackHair(x,o,st); x.restore();
   x.save(); x.translate(512,by); drawBody(x,o,st); x.restore();
   x.save(); x.translate(512+yaw*4,by); drawNeck(x,o); x.restore();
-  x.save(); x.translate(512,by); drawArms(x,o,st); x.restore();
   x.save(); x.translate(hx,hy); x.rotate(st.roll); drawHead(x,o,st,f); x.restore();
   a.tex.needsUpdate=true;
-}
-
-// forearms resting on the desk, seen from the front: from each elbow they come in towards the middle,
-// slightly foreshortened, and the hands rest one over the other just above the desk edge (y ~1106)
-function drawArms(x,o,st){
-  const L=o.line, S=o.shoulder, d=st.hand||0, Y=1096;
-  for(const s of [-1,1]){
-    const ex=s*(S+18), wx=s*58+d*(s>0?1:.4), wy=Y-14+(s>0?-8:0);
-    // forearm: a slightly tapering band from the elbow to the wrist, its lower edge on the desk
-    P(x,[[ex,Y-112],[ex-s*30,Y-120,wx+s*120,Y-70,wx,wy-38],[wx,wy+24],[wx+s*120,Y+16,ex,Y+18,ex+s*6,Y+20],[ex+s*34,Y-40,ex+s*20,Y-90,ex,Y-112]]);
-    ink(x,o.suit,L,OUT);
-    x.save(); x.clip(); x.fillStyle=shade(o.suit,.84); P(x,[[ex,Y-20],[wx,wy+2],[wx,wy+40],[ex,Y+40]]); x.fill(); x.restore();
-    // sleeve fold at the elbow
-    x.strokeStyle=L; x.lineWidth=IN; x.beginPath(); x.moveTo(ex-s*6,Y-76); x.quadraticCurveTo(ex-s*30,Y-60,ex-s*40,Y-30); x.stroke();
-    if(o.collar==='shirt'){ P(x,[[wx+s*6,wy-36],[wx-s*10,wy-34],[wx-s*10,wy+24],[wx+s*6,wy+24]]); ink(x,o.shirt,L,IN); }
-  }
-  // hands: the left one underneath, the right one resting on it, fingers curled towards the middle
-  const hand=(cx,cy,s,top)=>{
-    P(x,[[cx+s*40,cy-30],[cx-s*10,cy-40,cx-s*52,cy-30,cx-s*58,cy-6],[cx-s*62,cy+18,cx-s*40,cy+34,cx-s*6,cy+32],[cx+s*30,cy+30,cx+s*44,cy+10,cx+s*40,cy-30]]);
-    ink(x,o.skin,L,4);
-    x.strokeStyle=o.skinS; x.lineWidth=2.5; x.lineCap='round';
-    for(const yy of [-12,2,16]){ x.beginPath(); x.moveTo(cx-s*30,cy+yy); x.quadraticCurveTo(cx-s*48,cy+yy+2,cx-s*54,cy+yy+8); x.stroke(); }
-    x.strokeStyle=shade(o.skin,.6); x.lineWidth=2; x.beginPath(); x.moveTo(cx+s*30,cy-24); x.quadraticCurveTo(cx-s*4,cy-32,cx-s*36,cy-26); x.stroke();
-    if(top){ x.fillStyle=o.skinS; x.globalAlpha=.5; x.beginPath(); x.ellipse(cx,cy+30,34,6,0,0,7); x.fill(); x.globalAlpha=1; }
-  };
-  hand(-18+d*.4,Y-12,-1,false);
-  hand(22+d,Y-26,1,true);
 }
 
 const mia=makeAnchor({x:-1.05,skin:'#fde4d4',skinS:'#f3c4ae',line:'#4a2b2c',lip:'#a8505a',suit:'#e9806a',shirt:'#fff8f0',
@@ -377,8 +349,7 @@ function animate(a,id,t,n){
     mouth: Math.min(.75,mouthAt(id,t)*.85),
     wide: .5+.3*Math.sin(t*5.3+n),
     brow: me*.5+.5*Math.sin(t*.6+n)*.4,
-    sway: .035*Math.sin(t*.8+n+.6) - .5*(.025*Math.sin((t-.3)*.4+n*1.7)),   // hair follows the head a moment late
-    hand: me*5*Math.sin(t*.7+n)
+    sway: .035*Math.sin(t*.8+n+.6) - .5*(.025*Math.sin((t-.3)*.4+n*1.7))   // hair follows the head a moment late
   };
   drawAnchor(a,st);
 }
