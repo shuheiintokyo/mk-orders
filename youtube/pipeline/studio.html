@@ -8,7 +8,7 @@
 html,body{width:1920px;height:1080px;overflow:hidden;background:#000;font-family:N,sans-serif;color:#fff}
 canvas{position:absolute;inset:0}
 .ov{position:absolute;inset:0;pointer-events:none}
-#bug{position:absolute;right:60px;top:44px;display:flex;align-items:center;gap:12px;font-weight:900;font-size:24px;letter-spacing:.06em;opacity:.92}
+#bug{position:absolute;right:60px;top:44px;display:flex;align-items:center;gap:12px;font-weight:900;font-size:24px;letter-spacing:.06em;opacity:.92;background:rgba(12,10,20,.78);padding:6px 16px 6px 6px;border-radius:14px}
 #bug i{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#FFC23D,#FF8A3D 40%,#FF5C7A 70%,#C04BD8);display:grid;place-items:center;font-style:normal;color:#1a1020;font-size:20px}
 #l3{position:absolute;left:140px;bottom:250px;display:flex;align-items:stretch;transform-origin:left}
 #l3 .bar{width:12px;background:linear-gradient(#FFC23D,#FF5C7A,#C04BD8)}
@@ -56,29 +56,42 @@ canvas{position:absolute;inset:0}
 import * as THREE from 'three';
 const W=1920,H=1080;
 const R=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,preserveDrawingBuffer:true});
-R.setSize(W,H,false); R.toneMapping=THREE.ACESFilmicToneMapping; R.toneMappingExposure=1.1; R.shadowMap.enabled=true;
-const S=new THREE.Scene(); S.background=new THREE.Color(0x1a1526); S.fog=new THREE.Fog(0x1a1526,16,34);
+R.setSize(W,H,false); R.toneMapping=THREE.ACESFilmicToneMapping; R.toneMappingExposure=1.0; R.shadowMap.enabled=true;
+const S=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(35,W/H,.1,100);
 const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.6,metalness:.05,...o});
 const add=(g,m,p=[0,0,0],r=[0,0,0],sh=true)=>{const x=new THREE.Mesh(g,m);x.position.set(...p);x.rotation.set(...r);x.castShadow=sh;x.receiveShadow=true;S.add(x);return x;};
 
-// --- studio set ---
-add(new THREE.PlaneGeometry(60,60),M(0x2a2338,{roughness:.3,metalness:.3}),[0,0,0],[-Math.PI/2,0,0],false);
-const ring=add(new THREE.RingGeometry(5.2,5.35,96),new THREE.MeshBasicMaterial({color:0xFF8A3D}),[0,.01,0],[-Math.PI/2,0,0],false);
-add(new THREE.CircleGeometry(5.2,96),M(0x3a3150,{roughness:.3,metalness:.25}),[0,.005,0],[-Math.PI/2,0,0],false);
-// LED wall with live canvas texture
+const hash=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453; return x-Math.floor(x);};
+// --- studio set (v2, Dec 2026): bright and playful, after daytime/kids' news sets (Newsround's curved
+// bands of lit panels in magenta and light blue, Good Morning America's wall of backlit dots, light wood) ---
+S.background=new THREE.Color(0xbfe3f6); S.fog=new THREE.Fog(0xbfe3f6,18,40);
+add(new THREE.PlaneGeometry(60,60),M(0xe8d6bb,{roughness:.55,metalness:0}),[0,0,0],[-Math.PI/2,0,0],false);          // light wood floor
+const ring=add(new THREE.RingGeometry(5.2,5.4,96),new THREE.MeshBasicMaterial({color:0xFF8A3D}),[0,.01,0],[-Math.PI/2,0,0],false);
+add(new THREE.CircleGeometry(5.2,96),M(0xfff6ec,{roughness:.35}),[0,.005,0],[-Math.PI/2,0,0],false);
+add(new THREE.RingGeometry(2.6,2.75,96),new THREE.MeshBasicMaterial({color:0x7cc8f0}),[0,.012,0],[-Math.PI/2,0,0],false);
+// curved back wall: alternating bands, lit panels between solid ones
+const arc=(r,y0,h,col,basic)=>{ const g=new THREE.CylinderGeometry(r,r,h,96,1,true,Math.PI*.62,Math.PI*.76);
+  const m=basic?new THREE.MeshBasicMaterial({color:col,side:THREE.BackSide}):M(col,{side:THREE.BackSide,roughness:.7}); const o=new THREE.Mesh(g,m); o.position.set(0,y0+h/2,1.5); S.add(o); return o; };
+arc(9.2,0,1.0,0xfff3e8); arc(9.19,1.0,.16,0xFF8A3D,true); arc(9.2,1.16,1.6,0xf7c9da); arc(9.19,2.76,.16,0x7cc8f0,true); arc(9.2,2.92,2.6,0xcfe8f7); arc(9.19,5.52,.16,0xFF5C7A,true); arc(9.2,5.68,2.2,0xfff3e8);
+// LED wall with live canvas texture, set into the curved wall
 const wc=document.createElement('canvas'); wc.width=2048; wc.height=640; const wx=wc.getContext('2d');
 const wt=new THREE.CanvasTexture(wc); wt.colorSpace=THREE.SRGBColorSpace;
-add(new THREE.PlaneGeometry(16,5),new THREE.MeshBasicMaterial({map:wt}),[0,3.3,-5.5],[0,0,0],false);
-add(new THREE.BoxGeometry(16.4,5.4,.2),M(0x2a2436),[0,3.3,-5.62]);
-// side light columns
-for(const x of [-9.5,-7.6,7.6,9.5]){ add(new THREE.BoxGeometry(.5,6,.5),M(0x2c2638),[x,3,-4.4]); add(new THREE.BoxGeometry(.08,5.6,.52),new THREE.MeshBasicMaterial({color:x<0?0xFF8A3D:0xC04BD8}),[x+(x<0?.26:-.26),3,-4.4],[0,0,0],false); }
+add(new THREE.PlaneGeometry(14,4.375),new THREE.MeshBasicMaterial({map:wt,toneMapped:false}),[0,3.35,-5.5],[0,0,0],false);
+add(new THREE.BoxGeometry(14.4,4.7,.2),M(0xffffff,{roughness:.4}),[0,3.35,-5.62]);
+add(new THREE.BoxGeometry(14.4,1.15,.5),M(0xfff6ee,{roughness:.5}),[0,.575,-5.4]);                                   // riser under the screen
+add(new THREE.BoxGeometry(14.4,.08,.52),new THREE.MeshBasicMaterial({color:0x7cc8f0}),[0,1.1,-5.4],[0,0,0],false);
+// side walls of backlit dots in the brand colours, different sizes
+const DOTC=[0xFFC23D,0xFF8A3D,0xFF5C7A,0xC04BD8,0x7cc8f0,0x8fe0c0];
+for(const sx of [-1,1]) for(let i=0;i<26;i++){ const r=.12+.3*hash(i*3.1+sx), x=sx*(7.6+1.6*hash(i*1.7+sx*5)), y=.6+5.2*hash(i*2.3+sx*9);
+  const z=1.5-Math.sqrt(9.2*9.2-x*x)+.06; add(new THREE.CircleGeometry(r,40),new THREE.MeshBasicMaterial({color:DOTC[i%DOTC.length],toneMapped:false}),[x,y,z],[0,Math.atan2(-x,1.5-z),0],false); }
 // ceiling rig
 for(let i=-6;i<=6;i++) add(new THREE.BoxGeometry(.6,.08,.3),new THREE.MeshBasicMaterial({color:0xfff2dd}),[i*1.2,7.2,-2],[0,0,0],false);
-// anchor desk: solid front panel, white top, glowing strip, logo panel
-add(new THREE.BoxGeometry(4.6,1.1,1.0),M(0x2e2840,{roughness:.35,metalness:.3}),[0,.55,.75]);
+// anchor desk: white front with a coral band, white top, glowing strip, logo panel
+add(new THREE.BoxGeometry(4.6,1.1,1.0),M(0xfafafc,{roughness:.35,metalness:.05}),[0,.55,.75]);
+add(new THREE.BoxGeometry(4.62,.22,.02),new THREE.MeshBasicMaterial({color:0xFF8A3D}),[0,.86,1.26],[0,0,0],false);
 add(new THREE.BoxGeometry(4.8,.07,1.25),M(0xeae6f0,{roughness:.2,metalness:.1}),[0,1.12,.7]);
-add(new THREE.BoxGeometry(4.62,.05,.02),new THREE.MeshBasicMaterial({color:0xFF5C7A}),[0,.3,1.26],[0,0,0],false);
+add(new THREE.BoxGeometry(4.62,.05,.02),new THREE.MeshBasicMaterial({color:0x7cc8f0}),[0,.3,1.26],[0,0,0],false);
 // desk logo panel
 const lc=document.createElement('canvas'); lc.width=512; lc.height=160; const lx=lc.getContext('2d');
 const lg=lx.createLinearGradient(0,0,512,0); ['#FFC23D','#FF8A3D','#FF5C7A','#C04BD8'].forEach((c,i)=>lg.addColorStop(i/3,c));
@@ -96,7 +109,6 @@ add(new THREE.PlaneGeometry(1.1,.34),new THREE.MeshBasicMaterial({map:lt}),[0,.7
 // Every movement is a smooth curve of time; only the mouth listens to the voice. Not modelled on any real person.
 const CW=1024, CH=1280;
 const sstep=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
-const hash=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453; return x-Math.floor(x);};
 function makeAnchor(o){
   const c=document.createElement('canvas'); c.width=CW; c.height=CH; const x=c.getContext('2d');
   const tex=new THREE.CanvasTexture(c); tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=8;
@@ -312,7 +324,7 @@ const ken=makeAnchor({x:1.05,skin:'#f6d7bf',skinS:'#e8b598',line:'#2f2433',lip:'
 window.__mia=mia; window.__ken=ken;   // for debugging stills
 // --- lights: news-style plot. Two soft front lights at ~35° (5 and 7 o'clock) act as key+fill,
 // a backlight above and behind each anchor, background a little darker than the anchors ---
-S.add(new THREE.HemisphereLight(0xf3eeff,0x3a3046,.75));
+S.add(new THREE.HemisphereLight(0xffffff,0xe8d8c4,.95));
 for(const s of [-1,1]){ const k=new THREE.SpotLight(0xfff4e6,95,40,.55,1); k.position.set(s*5,5.2,7.5); k.target.position.set(0,1.9,0); if(s<0){k.castShadow=true; k.shadow.mapSize.set(1024,1024); k.shadow.bias=-.0005;} S.add(k,k.target); }
 for(const x0 of [-1.05,1.05]){ const b=new THREE.SpotLight(0xe9f0ff,70,12,.45,.8); b.position.set(x0*.6,6.2,-3.2); b.target.position.set(x0,2.2,0); S.add(b,b.target); }
 const rimL=new THREE.PointLight(0xFF8A3D,22,10); rimL.position.set(-4,3,-2); S.add(rimL);
@@ -358,11 +370,17 @@ function animate(a,id,t,n){
 const HEAD={promo:'',msA:'',msB:'',ots:'',two:'',full:'',wide:'SEE YOU NEXT WEEK',sting:'BEHIND THE HEADLINES'};
 function drawWall(t,shot){
   const g=wx.createLinearGradient(0,0,2048,640); const k=(Math.sin(t*.3)+1)/2;
-  g.addColorStop(0,'#3c1d55'); g.addColorStop(.5+.2*k,'#7a2d62'); g.addColorStop(1,'#2c1b48');
+  g.addColorStop(0,'#ffbe70'); g.addColorStop(.45+.15*k,'#ff8fb0'); g.addColorStop(1,'#6ec4f0');
   wx.fillStyle=g; wx.fillRect(0,0,2048,640);
-  wx.strokeStyle='rgba(255,255,255,.12)'; wx.lineWidth=2;
-  for(let i=0;i<14;i++){ wx.beginPath(); for(let x=0;x<=2048;x+=32){ const y=320+i*18-120+40*Math.sin(x/220+t*.6+i); x?wx.lineTo(x,y):wx.moveTo(x,y);} wx.stroke(); }
-  wx.fillStyle='#fff'; wx.font='900 120px N'; wx.textAlign='center'; wx.textBaseline='middle';
+  // soft bubbles drifting up, and a few rounded confetti stripes
+  for(let i=0;i<18;i++){ const r=30+90*hash(i+.3), x=(hash(i*7.1)*2300+t*(12+10*hash(i)))%2300-120, y=640-((hash(i*3.3)*900+t*(18+14*hash(i*2)))%900);
+    wx.fillStyle=`rgba(255,255,255,${.18+.2*hash(i*5)})`; wx.beginPath(); wx.arc(x,y,r,0,7); wx.fill(); }
+  wx.lineCap='round'; wx.lineWidth=14;
+  for(let i=0;i<10;i++){ const x=(hash(i*4.7)*2100+t*20)%2100-30, y=60+520*hash(i*9.1), a=hash(i*2.2)*3+t*.4;
+    wx.strokeStyle=['#FFC23D','#FF8A3D','#FF5C7A','#C04BD8','#7cc8f0'][i%5]; wx.globalAlpha=.55;
+    wx.beginPath(); wx.moveTo(x-18*Math.cos(a),y-18*Math.sin(a)); wx.lineTo(x+18*Math.cos(a),y+18*Math.sin(a)); wx.stroke(); }
+  wx.globalAlpha=1;
+  wx.fillStyle='#3a2350'; wx.font='900 120px N'; wx.textAlign='center'; wx.textBaseline='middle';
   const bd=BOARD&&BOARD.img;
   if(bd){ // chart sign: the slide the viewer just saw, framed on the LED wall (ep003+)
     const h=420, w=Math.round(h*bd.width/bd.height), x=1024-w/2, y=170, k=BOARD.k*.94;

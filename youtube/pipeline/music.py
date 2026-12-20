@@ -1,7 +1,8 @@
 """Background music for Behind the Headlines, made from scratch (no samples, nobody else's recordings).
 
 v2 (Dec 2026), following the Notion playbook "Narration in tempo with background music":
-- one steady tempo (80 BPM, so 1 beat = 0.75 s and 1 bar = 3 s); voice.py starts every line on a beat
+- one steady tempo (96 BPM, so 1 beat = 0.625 s and 1 bar = 2.5 s; raised from 80 on 2026-12-20 because
+  Shuhei found it too sleepy); voice.py starts every line on a beat
   and every scene on beat 1 or 3, so the narration sits in the music's pulse
 - the music gets moments "in the clear": a bar alone before the first word, a short gap between
   scenes, and the end card. A small signature tune (four soft bell notes) plays only in those gaps,
@@ -9,6 +10,8 @@ v2 (Dec 2026), following the Notion playbook "Narration in tempo with background
 - each scene gets its own colour (chord loop + one texture: soft marimba arpeggio, warm pad or
   electric-piano chords), so consecutive scenes don't sound the same
 - the piece ends on a closing chord ("button") instead of fading out mid-phrase
+- a light, bouncy groove: kick on 1 and 3 with a soft pickup, a wooden "tok" on 2 and 4, a walking
+  bass in eighths and short off-beat chord stabs, mostly major chords
 - it stays out of the way: no hi-hats or noise, everything above ~2.5 kHz rolled off and the
   1-4 kHz speech band dipped, about 20 dB under the voice while someone speaks (voice.py sets the level)
 
@@ -17,20 +20,20 @@ Used by voice.py: music_track(total_seconds, timings, scene_kinds, sr)
 import math
 import numpy as np
 
-BPM = 80
+BPM = 96
 BEAT = 60 / BPM
 BAR = 4 * BEAT
 
 # Chord loops (MIDI note numbers, 4 bars each) in F major / D minor, soft jazz voicings.
 LOOPS = {
-    "warm":    [[53, 57, 60, 64, 67], [52, 55, 59, 62, 65], [50, 53, 57, 60, 64], [48, 52, 55, 59, 62]],  # Fmaj9 Em7 Dm9 Cmaj9
+    "warm":    [[53, 57, 60, 64, 67], [48, 52, 55, 62, 64], [50, 53, 57, 60, 64], [46, 50, 53, 57, 62]],  # Fmaj9 Cadd9 Dm9 Bbmaj7
     "curious": [[50, 53, 57, 60, 64], [55, 59, 62, 65, 69], [48, 52, 55, 59, 62], [53, 57, 60, 64, 67]],  # Dm9 G13 Cmaj9 Fmaj9
     "open":    [[46, 50, 53, 57, 60], [48, 52, 55, 58, 62], [53, 57, 60, 64, 67], [50, 53, 57, 60, 65]],  # Bbmaj7 C9 Fmaj9 Dm11
-    "lift":    [[46, 50, 53, 57, 60], [48, 52, 55, 57, 62], [45, 52, 55, 60, 64], [50, 53, 57, 60, 64]],  # Bbmaj7 C6/9 Am7 Dm9
+    "lift":    [[46, 50, 53, 57, 62], [48, 52, 55, 60, 64], [53, 57, 60, 64, 67], [53, 57, 60, 63, 67]],  # Bbmaj7 C Fmaj9 F7
     "home":    [[53, 57, 60, 64, 67], [46, 50, 53, 57, 62], [48, 52, 55, 58, 62], [53, 57, 60, 64, 69]],  # Fmaj9 Bbmaj9 C9 Fmaj13
 }
 # The opening and closing always sound the same (the show's identity); the scenes in between rotate.
-FIXED = {"headline": ("curious", "keys", False), "title": ("warm", "keys", False), "end": ("home", "keys", False)}
+FIXED = {"headline": ("lift", "keys", True), "title": ("warm", "keys", False), "end": ("home", "keys", True)}
 ROTATION = [("lift", "pluck", True), ("warm", "pad", True), ("open", "keys", True), ("curious", "pluck", True)]
 MOTIF = [(0.0, 69), (0.5, 72), (1.0, 77), (2.5, 76)]   # beat offset, MIDI note: A4 C5 F5 E5
 
@@ -81,6 +84,13 @@ def bass(f, dur, sr):
     t = _t(dur, sr)
     env = np.clip(t / 0.03, 0, 1) * np.exp(-t / 1.2)
     return env * (np.sin(2 * math.pi * f * t) + 0.15 * np.sin(2 * math.pi * 2 * f * t))
+
+
+def tok(sr):
+    """Soft wooden 'tok' (two short tonal partials, no noise), for beats 2 and 4."""
+    t = _t(0.12, sr)
+    x = np.sin(2 * math.pi * 820 * t) * np.exp(-t / 0.025) + 0.5 * np.sin(2 * math.pi * 1250 * t) * np.exp(-t / 0.015)
+    return x * np.clip(t / 0.001, 0, 1)
 
 
 def kick(sr):
@@ -159,6 +169,7 @@ def music_track(total, timings, scene_kinds, sr, clear_rms=None):
     keys, plk, pads, low, drums, bells = (np.zeros(n) for _ in range(6))
     mask = speech_mask(total, timings, sr)
     k = kick(sr)
+    tk = tok(sr)
     rng = np.random.default_rng(3)
     scenes = timings["scenes"]
     styles = scene_style(scene_kinds)
@@ -192,11 +203,19 @@ def music_track(total, timings, scene_kinds, sr, clear_rms=None):
                 for m in chord:
                     add(pads, pad(hz(m), BAR + 0.6, sr, 0.09), t, sr)
                 add(keys, epiano(hz(chord[-1] + 12), 2.0, sr, 0.07), t + 2 * BEAT, sr)
-            add(low, 0.55 * bass(hz(chord[0] - 12), BEAT * 2, sr), t, sr)
-            add(low, 0.40 * bass(hz(chord[0] - 12), BEAT * 1.5, sr), t + 2 * BEAT, sr)
+            # walking bass in eighths: root, octave, fifth, root ... (bouncier than whole notes)
+            r = chord[0] - 12
+            for e, (off, iv, v) in enumerate([(0, 0, .55), (1, 12, .3), (1.5, 7, .35), (2, 0, .5), (3, 12, .3), (3.5, 7, .35)]):
+                add(low, v * bass(hz(r + iv), BEAT * .9, sr), t + off * BEAT, sr)
+            if texture != "pad":   # short off-beat chord stabs
+                for off in (1.5, 3.5):
+                    for m in chord[2:]:
+                        add(keys, epiano(hz(m + 12), 0.5, sr, 0.05), t + off * BEAT, sr)
             if drums_on:
-                for beat in (0, 2):
-                    add(drums, 0.32 * k, t + beat * BEAT, sr)
+                for beat, v in ((0, .34), (2, .34), (2.5, .16)):
+                    add(drums, v * k, t + beat * BEAT, sr)
+                for beat in (1, 3):
+                    add(drums, 0.09 * tk, t + beat * BEAT, sr)
             t += BAR
             bar += 1
     # closing chord ("button"), let it ring out
