@@ -1,0 +1,481 @@
+{
+ "id": "ep005",
+ "series": "Behind the Headlines",
+ "series_ja": "ニュースの裏側",
+ "number": 5,
+ "pillar": "Platforms & services",
+ "theme": "explainer",
+ "title": "How a passkey replaces your password",
+ "title_ja": "パスキーは、どうやってパスワードの代わりになる？",
+ "news": {
+  "headline": "Microsoft Entra December 2026 update: users can register passkeys during account recovery; passkeys for internal guest users generally available",
+  "source": "Windows Report (2026-12-04), from Microsoft's 'What's new in Microsoft Entra December 2026' post",
+  "url": "https://windowsreport.com/microsoft-entra-december-2026-update-adds-new-ai-security-and-passkey-features/",
+  "also": [
+   "au Kabucom Securities press release 2026-06-18: passkey login to become mandatory step by step (https://kabu.com/company/pressrelease/20260618_1.html)",
+   "FIDO Alliance: passkey adoption accelerating at Japanese securities firms (paymentnavi.com/paymentnews/169090.html)"
+  ],
+  "found_in": "Web search 2026-12-20 (promised by ep004's end card)"
+ },
+ "speakers": {
+  "A": {
+   "name": "Mia",
+   "role": "guide",
+   "voice": "af_heart",
+   "speed": 0.95,
+   "color": "#FF8A3D"
+  },
+  "B": {
+   "name": "Ken",
+   "role": "curious learner",
+   "voice": "am_michael",
+   "speed": 0.98,
+   "color": "#C04BD8"
+  }
+ },
+ "scenes": [
+  {
+   "kind": "headline",
+   "chapter": "News",
+   "kicker": "This week's update · 今週のアップデート",
+   "headline": "Microsoft makes passkeys easier to set up at work",
+   "headline_ja": "マイクロソフト、職場アカウントのパスキー登録をより簡単に",
+   "twist": "…but how do you sign in with no password at all?",
+   "twist_ja": "…パスワードなしで、どうやってログインするの？",
+   "twist_at": 3,
+   "source": "Source: Windows Report on Microsoft Entra's December 2026 update",
+   "lines": [
+    {
+     "sp": "A",
+     "en": "This month, Microsoft updated Entra, its sign-in service for companies. People can now set up a passkey while getting back into a locked account.",
+     "ja": "今月、マイクロソフトは企業向けのEntraを更新。アカウント復旧の途中でパスキーを登録できるようになりました。"
+    },
+    {
+     "sp": "B",
+     "en": "A passkey? Is that just a longer password?",
+     "ja": "パスキー？長いパスワードのことですか？"
+    },
+    {
+     "sp": "A",
+     "en": "No. With a passkey, you don't type anything secret. You just unlock your phone with your face or finger.",
+     "ja": "違います。パスキーでは秘密の文字を入力しません。顔や指でスマホのロックを解除するだけです。"
+    },
+    {
+     "sp": "B",
+     "en": "Then how does the website know it's me?",
+     "ja": "じゃあ、サイトはどうやって本人だと分かるんですか？"
+    }
+   ]
+  },
+  {
+   "kind": "title",
+   "chapter": "Intro",
+   "lines": [
+    {
+     "sp": "A",
+     "en": "Welcome to Behind the Headlines. One news story, and the idea behind it, in about four minutes.",
+     "ja": "「ニュースの裏側」へようこそ。ひとつのニュースと、その裏にある考え方を約4分で。"
+    }
+   ]
+  },
+  {
+   "kind": "cards",
+   "chapter": "The problem",
+   "badge": "model",
+   "heading": "Why passwords keep failing",
+   "heading_ja": "パスワードが破られ続ける理由",
+   "cards": [
+    {
+     "icon": "file",
+     "title": "Reused",
+     "title_ja": "使い回し",
+     "body": "One leak opens many doors.",
+     "body_ja": "1つ漏れると多くのサイトに",
+     "at": 1
+    },
+    {
+     "icon": "warn",
+     "title": "Phished",
+     "title_ja": "フィッシング",
+     "body": "Typed into a fake site.",
+     "body_ja": "偽サイトに入力してしまう",
+     "at": 2
+    },
+    {
+     "icon": "database",
+     "title": "Leaked",
+     "title_ja": "流出",
+     "body": "Stolen from the server.",
+     "body_ja": "サーバーから盗まれる",
+     "at": 3
+    }
+   ],
+   "lines": [
+    {
+     "sp": "B",
+     "en": "Start simple. What's wrong with passwords?",
+     "ja": "まず基本から。パスワードの何が問題なんですか？"
+    },
+    {
+     "sp": "A",
+     "en": "First, people reuse them. If one site leaks, thieves try the same password everywhere else.",
+     "ja": "まず使い回し。1つのサイトで漏れると、同じパスワードがほかでも試されます。"
+    },
+    {
+     "sp": "A",
+     "en": "Second, phishing. A fake site looks real, and you type your password into it yourself.",
+     "ja": "次にフィッシング。本物そっくりの偽サイトに、自分でパスワードを入力してしまいます。"
+    },
+    {
+     "sp": "A",
+     "en": "And third, the website itself has to store something that checks your password, and that can be stolen.",
+     "ja": "そして、サイト側もパスワードを確認する情報を保管していて、それが盗まれることがあります。"
+    }
+   ]
+  },
+  {
+   "kind": "cards",
+   "chapter": "An analogy",
+   "badge": "model",
+   "heading": "A padlock and its only key",
+   "heading_ja": "南京錠と、たったひとつの鍵",
+   "cards": [
+    {
+     "icon": "lock",
+     "title": "Padlock",
+     "title_ja": "南京錠＝公開鍵",
+     "body": "The website keeps it.",
+     "body_ja": "サイトが持つ",
+     "at": 1
+    },
+    {
+     "icon": "key",
+     "title": "Key",
+     "title_ja": "鍵＝秘密鍵",
+     "body": "Only your phone has it.",
+     "body_ja": "スマホだけが持つ",
+     "at": 2
+    },
+    {
+     "icon": "hand",
+     "title": "Face or finger",
+     "title_ja": "顔・指紋",
+     "body": "Unlocks the key, on the phone.",
+     "body_ja": "スマホの中で鍵を使う",
+     "at": 3
+    }
+   ],
+   "footer": "Showing the padlock is safe. Only the key matters.",
+   "footer_at": 4,
+   "lines": [
+    {
+     "sp": "B",
+     "en": "So what does a passkey do differently?",
+     "ja": "パスキーは何が違うんですか？"
+    },
+    {
+     "sp": "A",
+     "en": "Picture a padlock. When you make a passkey, your phone gives the website a padlock. It's called a public key.",
+     "ja": "南京錠を想像してください。パスキーを作ると、スマホはサイトに南京錠を渡します。これが公開鍵です。"
+    },
+    {
+     "sp": "A",
+     "en": "The only key that fits stays on your phone. That's the private key, and it never leaves.",
+     "ja": "それに合う唯一の鍵はスマホに残ります。これが秘密鍵で、外に出ることはありません。"
+    },
+    {
+     "sp": "A",
+     "en": "Your face or fingerprint doesn't go anywhere either. It just lets your phone use the key.",
+     "ja": "顔や指紋もどこにも送られません。スマホが鍵を使うのを許可するだけです。"
+    },
+    {
+     "sp": "B",
+     "en": "So if someone steals the padlock, they still can't open anything.",
+     "ja": "南京錠を盗まれても、何も開けられないんですね。"
+    }
+   ]
+  },
+  {
+   "kind": "keys",
+   "chapter": "How it works",
+   "badge": "model",
+   "heading": "Signing in, step by step",
+   "heading_ja": "ログインの流れ",
+   "parts_at": 1,
+   "challenge_at": 2,
+   "sign_at": 3,
+   "verify_at": 4,
+   "caption": "The key *never leaves* your phone",
+   "caption_ja": "鍵はスマホの外に出ない",
+   "caption_at": 4,
+   "lines": [
+    {
+     "sp": "B",
+     "en": "So what happens when I actually sign in?",
+     "ja": "実際にログインすると、何が起きるんですか？"
+    },
+    {
+     "sp": "A",
+     "en": "There are two sides: your phone with the key, and the website with the padlock.",
+     "ja": "登場するのは、鍵を持つスマホと、南京錠を持つサイトです。"
+    },
+    {
+     "sp": "A",
+     "en": "The website sends a random puzzle, different every time.",
+     "ja": "サイトは毎回ちがう、ランダムな問題を送ります。"
+    },
+    {
+     "sp": "A",
+     "en": "You unlock your phone, and it signs the puzzle with the private key, then sends it back.",
+     "ja": "スマホのロックを解除すると、秘密鍵で問題に署名して送り返します。"
+    },
+    {
+     "sp": "A",
+     "en": "The website checks the signature against its padlock. It fits, so you're in.",
+     "ja": "サイトは署名を南京錠と照らし合わせます。合えばログイン完了です。"
+    }
+   ]
+  },
+  {
+   "kind": "cards",
+   "chapter": "Back to the news",
+   "badge": "real",
+   "heading": "Back to the news",
+   "heading_ja": "ニュースに戻ると",
+   "cards": [
+    {
+     "icon": "shield",
+     "title": "No fake-site trick",
+     "title_ja": "偽サイトに強い",
+     "body": "Works only on the real site.",
+     "body_ja": "本物のサイトでしか使えない",
+     "at": 1
+    },
+    {
+     "icon": "gear",
+     "title": "Set up in recovery",
+     "title_ja": "復旧時に登録",
+     "body": "Microsoft Entra, Dec 2026.",
+     "body_ja": "Entra、2026年12月",
+     "at": 2
+    },
+    {
+     "icon": "lock",
+     "title": "Required logins",
+     "title_ja": "必須化の動き",
+     "body": "Some Japanese brokers.",
+     "body_ja": "国内の証券会社など",
+     "at": 3
+    }
+   ],
+   "lines": [
+    {
+     "sp": "B",
+     "en": "So back to the news. Why do companies care so much?",
+     "ja": "ニュースに戻ると、なぜ企業はそこまで重視するんですか？"
+    },
+    {
+     "sp": "A",
+     "en": "Because a passkey only works on the real website. A fake site can't ask for the right puzzle, so phishing fails.",
+     "ja": "パスキーは本物のサイトでしか動きません。偽サイトでは正しい問題を出せず、フィッシングが失敗します。"
+    },
+    {
+     "sp": "A",
+     "en": "Microsoft's update fixes an awkward moment: when you're locked out, you can now set up a passkey right away, after proving who you are.",
+     "ja": "今回の更新は、締め出されたときに本人確認をすれば、その場でパスキーを登録できるようにしました。"
+    },
+    {
+     "sp": "A",
+     "en": "And in Japan, some online brokers have started making passkeys required to log in.",
+     "ja": "日本でも、ネット証券の一部がログイン時のパスキーを必須にし始めています。"
+    }
+   ]
+  },
+  {
+   "kind": "cards",
+   "chapter": "For makers",
+   "heading": "For you and a small shop",
+   "heading_ja": "あなたと小さなお店のために",
+   "cards": [
+    {
+     "icon": "lock",
+     "title": "Turn it on",
+     "title_ja": "まず有効に",
+     "body": "Your main email account first.",
+     "body_ja": "まずメインのメールから",
+     "at": 1
+    },
+    {
+     "icon": "cube",
+     "title": "Two devices",
+     "title_ja": "端末を2つ",
+     "body": "A backup if you lose one.",
+     "body_ja": "なくした時の予備",
+     "at": 2
+    },
+    {
+     "icon": "server",
+     "title": "Ask your tools",
+     "title_ja": "使うサービスを確認",
+     "body": "Many already support it.",
+     "body_ja": "対応済みのサービスも多い",
+     "at": 3
+    }
+   ],
+   "lines": [
+    {
+     "sp": "B",
+     "en": "What can we do with this, as a small shop?",
+     "ja": "小さなお店として、何ができますか？"
+    },
+    {
+     "sp": "A",
+     "en": "Start with your main email account. If it offers passkeys, turn them on. Email resets everything else.",
+     "ja": "まずメインのメールアカウント。対応していればパスキーを有効に。ほかのパスワード再設定はメール経由だからです。"
+    },
+    {
+     "sp": "A",
+     "en": "Set it up on two devices, like a phone and a laptop, so losing one doesn't lock you out.",
+     "ja": "スマホとパソコンなど2台に登録を。1台なくしても締め出されません。"
+    },
+    {
+     "sp": "A",
+     "en": "And check the tools you use for your shop. Many already support passkeys, quietly, in the security settings.",
+     "ja": "お店で使うサービスも確認を。セキュリティ設定で、すでに対応していることが多いです。"
+    }
+   ]
+  },
+  {
+   "kind": "cards",
+   "chapter": "What's next",
+   "heading": "Three things to watch",
+   "heading_ja": "次に注目すべき3つのこと",
+   "numbered": true,
+   "cards": [
+    {
+     "icon": "lock",
+     "title": "More required logins",
+     "title_ja": "必須化の拡大",
+     "body": "Banks, brokers, work.",
+     "body_ja": "銀行・証券・職場",
+     "at": 1
+    },
+    {
+     "icon": "plug",
+     "title": "Moving passkeys",
+     "title_ja": "引っ越し",
+     "body": "Between password managers.",
+     "body_ja": "管理アプリ間の移動",
+     "at": 2
+    },
+    {
+     "icon": "shield",
+     "title": "Easier recovery",
+     "title_ja": "復旧のしやすさ",
+     "body": "Like this week's news.",
+     "body_ja": "今週のニュースのように",
+     "at": 3
+    }
+   ],
+   "lines": [
+    {
+     "sp": "B",
+     "en": "What should we watch next?",
+     "ja": "次に注目すべき点は？"
+    },
+    {
+     "sp": "A",
+     "en": "First, more places making passkeys required: banks, brokers, and work accounts.",
+     "ja": "ひとつ目は必須化の拡大。銀行、証券、職場のアカウントなどです。"
+    },
+    {
+     "sp": "A",
+     "en": "Second, moving passkeys between apps. The industry is working on a standard way to do it.",
+     "ja": "ふたつ目は、アプリ間でパスキーを移す仕組み。業界で標準化が進んでいます。"
+    },
+    {
+     "sp": "A",
+     "en": "Third, recovery. Losing your phone is the hard part, and fixes like this week's update matter most.",
+     "ja": "みっつ目は復旧。スマホをなくした時が難所で、今回のような改善が最も重要です。"
+    }
+   ]
+  },
+  {
+   "kind": "cards",
+   "chapter": "Recap",
+   "heading": "Recap",
+   "heading_ja": "まとめ",
+   "numbered": true,
+   "cards": [
+    {
+     "icon": "lock",
+     "title": "Padlock and key",
+     "title_ja": "南京錠と鍵",
+     "body": "Site has the padlock.",
+     "body_ja": "サイトは南京錠だけ",
+     "at": 1
+    },
+    {
+     "icon": "hand",
+     "title": "Nothing to type",
+     "title_ja": "入力しない",
+     "body": "Face or finger, on the phone.",
+     "body_ja": "顔・指紋はスマホの中",
+     "at": 1
+    },
+    {
+     "icon": "shield",
+     "title": "Real site only",
+     "title_ja": "本物だけで動く",
+     "body": "Phishing doesn't work.",
+     "body_ja": "フィッシングが効かない",
+     "at": 1
+    }
+   ],
+   "lines": [
+    {
+     "sp": "B",
+     "en": "Quick recap?",
+     "ja": "まとめると？"
+    },
+    {
+     "sp": "A",
+     "en": "The website keeps a padlock, your phone keeps the only key, and you never type a secret. And it only works on the real site.",
+     "ja": "サイトは南京錠、スマホは唯一の鍵を持ち、秘密は入力しません。しかも本物のサイトでしか動きません。"
+    },
+    {
+     "sp": "B",
+     "en": "A padlock anyone can see, and a key no one can steal.",
+     "ja": "誰でも見られる南京錠と、誰にも盗めない鍵ですね。"
+    }
+   ]
+  },
+  {
+   "kind": "end",
+   "chapter": "End",
+   "next": "Next: how an AI image generator turns noise into a picture",
+   "next_ja": "次回：画像生成AIは、ノイズからどう絵をつくる？",
+   "lines": [
+    {
+     "sp": "A",
+     "en": "That's Behind the Headlines, from MK Production Lab. Next time: how an AI image generator turns noise into a picture.",
+     "ja": "MK Production Labの「ニュースの裏側」でした。次回は、画像生成AIがノイズから絵をつくる仕組みです。"
+    }
+   ]
+  }
+ ],
+ "review": {
+  "status": "ready for Shuhei",
+  "notes": [
+   "Promise kept: ep004's end card teased passkeys.",
+   "Fact check: Microsoft Entra December 2026 update (Windows Report, 2026-12-04, from Microsoft's own 'What's new' post): passkey registration during account recovery after identity verification, without a Temporary Access Pass; passkeys for internal guest users generally available. The script says only the recovery part. Japanese brokers: au Kabucom's press release (2026-06-18) says passkey login becomes mandatory step by step; the FIDO Alliance also reports adoption at securities firms. The script says 'some online brokers'.",
+   "Technical simplifications (badge: Model): public/private key as padlock/key; the challenge is signed; the site checks with the public key; biometrics stay on the device. Phishing resistance is because a passkey is bound to the real site's domain; the line says a fake site 'can't ask for the right puzzle', a simplification.",
+   "'Moving between managers': the FIDO Alliance is working on credential exchange specifications; hedged as 'working on a standard'.",
+   "Beginner: public and private key are each named once and explained via the padlock analogy (one analogy).",
+   "Japanese: subtitles about 60 characters max; terms as in Japanese media (パスキー, 公開鍵, 秘密鍵, フィッシング).",
+   "Rights: no outside images or logos; company names in plain text; synthetic voices disclosed on the end card.",
+   "Fairness: no product endorsement; advice is general security hygiene, not legal or financial advice.",
+   "Pillar: Platforms & services (ep004 was Servers & networks). Next promised: AI image generation (Generative AI in practice)."
+  ]
+ }
+}
