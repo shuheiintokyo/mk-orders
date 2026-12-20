@@ -49,7 +49,8 @@ This folder is not part of the website. `.vercelignore` keeps it out of deploys.
 
 4. **Outputs** in `episodes/<ep>/out/`: `video.mp4`, `thumbnail.png`, `en.srt`
    (upload as English captions), `ja.srt` (Japanese text, already in the picture).
-5. **Shuhei approves**, then uploads (description must name the sources and say
+5. **Check**: `python3 pipeline/eval.py episodes/<ep> episodes/<last ep>` (see `pipeline/IMPROVE.md` for the weekly improvement loop and `LESSONS.md`).
+6. **Shuhei approves**, then uploads (description must name the sources and say
    "Voices are synthetic").
 
 ## Scene types (template.html)
