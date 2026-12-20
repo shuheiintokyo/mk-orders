@@ -88,13 +88,13 @@ const lt=new THREE.CanvasTexture(lc); lt.colorSpace=THREE.SRGBColorSpace;
 add(new THREE.PlaneGeometry(1.1,.34),new THREE.MeshBasicMaterial({map:lt}),[0,.72,1.27],[0,0,0],false);
 
 // --- anchors (v4, Dec 2026): simple modern anime design built from vector shapes on a canvas.
-// Upper body stands on a card behind the desk; forearms and hands lie on a second card on the desk top,
-// so the anchors sit at the desk instead of floating behind it. Design notes (see Notion research):
+// The card stands at the back edge of the desk; the desk top hides everything below canvas y ~1106,
+// so forearms are drawn folded just above that line with the hands resting together on the desk. Design notes (see Notion research):
 // eyes sit below the middle of the head, about one eye-width apart; nose halfway from eyes to chin,
 // mouth just above halfway from nose to chin; hair is built from tapered clumps that fall from a parting,
 // with a soft shadow cast on the forehead and a highlight band; coloured line art, thick outside, thin inside.
 // Every movement is a smooth curve of time; only the mouth listens to the voice. Not modelled on any real person.
-const CW=1024, CH=1280, HW=1024, HH=420, PXM=CW/1.5;
+const CW=1024, CH=1280;
 const sstep=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
 const hash=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453; return x-Math.floor(x);};
 function makeAnchor(o){
@@ -103,11 +103,7 @@ function makeAnchor(o){
   const w=1.5, h=w*CH/CW;
   const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,transparent:true,alphaTest:.02}));
   mesh.position.set(o.x,.9+h/2,.08); S.add(mesh);
-  const hc=document.createElement('canvas'); hc.width=HW; hc.height=HH; const hx=hc.getContext('2d');
-  const htex=new THREE.CanvasTexture(hc); htex.colorSpace=THREE.SRGBColorSpace; htex.anisotropy=8;
-  const hm=new THREE.Mesh(new THREE.PlaneGeometry(HW/PXM,HH/PXM),new THREE.MeshBasicMaterial({map:htex,transparent:true,alphaTest:.02}));
-  hm.rotation.x=-Math.PI/2; hm.position.set(o.x,1.161,.08+HH/PXM/2); S.add(hm);
-  return {o,c,x,tex,mesh,hc,hx,htex};
+  return {o,c,x,tex,mesh};
 }
 function P(x,pts,close=true){ x.beginPath(); x.moveTo(pts[0][0],pts[0][1]); for(let i=1;i<pts.length;i++){const p=pts[i]; if(p.length===2) x.lineTo(p[0],p[1]); else if(p.length===4) x.quadraticCurveTo(p[0],p[1],p[2],p[3]); else x.bezierCurveTo(p[0],p[1],p[2],p[3],p[4],p[5]);} if(close) x.closePath(); }
 function ink(x,fill,line,lw){ if(fill){x.fillStyle=fill; x.fill();} if(lw){ x.lineJoin='round'; x.lineCap='round'; x.strokeStyle=line; x.lineWidth=lw; x.stroke(); } }
@@ -128,6 +124,8 @@ function drawBackHair(x,o,st){
     const sw=st.sway*120;
     P(x,[[-182,26],[-196,-238,196,-238,182,26],[200,90,212+sw,200,196+sw,262],[160+sw,292,110,262,60,250],[-110,262,-160+sw,292,-196+sw,262],[-212+sw,200,-200,90,-182,26]]);
     ink(x,o.hairS,o.line,OUT);
+    x.strokeStyle=shade(o.hairS,.75); x.lineWidth=2.2;
+    for(const s of [-1,1]) for(const k of [0,1]){ const x0=s*(176+k*12); x.beginPath(); x.moveTo(x0,60+k*40); x.quadraticCurveTo(x0+s*14+sw,170,x0+s*4+sw,240); x.stroke(); }
   } else {
     P(x,[[-182,26],[-196,-238,196,-238,182,26],[176,70],[150,90,-150,90,-176,70]]); ink(x,o.hairS,o.line,OUT);
   }
@@ -148,6 +146,10 @@ function drawBody(x,o,st){
   // inner arm contours, so the arms read as arms
   x.strokeStyle=L; x.lineWidth=IN; x.lineCap='round';
   for(const s of [-1,1]){ x.beginPath(); x.moveTo(s*(S-14),790); x.quadraticCurveTo(s*(S-24),1000,s*(S-20),1280); x.stroke(); }
+  // shoulder seams and a couple of soft folds where the sleeve meets the body
+  x.strokeStyle=shade(o.suit,.72); x.lineWidth=2.5;
+  for(const s of [-1,1]){ x.beginPath(); x.moveTo(s*(S-6),652); x.quadraticCurveTo(s*(S-2),720,s*(S-16),790); x.stroke();
+    x.beginPath(); x.moveTo(s*(S-12),840); x.quadraticCurveTo(s*(S-36),870,s*(S-40),910); x.stroke(); }
   if(o.collar==='shirt'){
     P(x,[[-56,592],[0,930],[56,592]]); ink(x,o.shirt,L,IN);
     // tie, then shirt collar points over the knot
@@ -158,11 +160,22 @@ function drawBody(x,o,st){
     // lapels
     for(const s of [-1,1]){ P(x,[[s*58,596],[s*104,712],[s*80,722],[s*4,936],[s*40,770,s*52,670,s*58,596]]); ink(x,shade(o.suit,.93),L,IN); }
     x.fillStyle=shade(o.suit,.7); x.beginPath(); x.arc(4,1010,9,0,7); x.fill();
+    // collar shadow on the shirt, a shirt button below the tie, breast pocket and lapel buttonhole
+    x.fillStyle=shade(o.shirt,.86); for(const s2 of [-1,1]){ P(x,[[s2*8,662],[s2*44,672],[s2*30,700]]); x.fill(); }
+    x.fillStyle=shade(o.shirt,.7); x.beginPath(); x.arc(0,904,4,0,7); x.fill();
+    x.strokeStyle=L; x.lineWidth=IN; x.beginPath(); x.moveTo(92,832); x.lineTo(168,826); x.stroke();
+    x.fillStyle='#f4f1f8'; P(x,[[104,832],[112,814],[122,822],[132,810],[140,830]]); x.fill();
+    x.strokeStyle=shade(o.suit,.7); x.lineWidth=2.5; x.beginPath(); x.moveTo(62,752); x.lineTo(78,760); x.stroke();
   } else {
     // blouse under an open, collarless jacket, with a soft round collar
     P(x,[[-60,592],[-40,800,-32,1000,-28,1280],[28,1280],[32,1000,40,800,60,592]]); ink(x,o.shirt,L,IN);
     for(const s of [-1,1]){ x.strokeStyle=shade(o.suit,.8); x.lineWidth=8; x.beginPath(); x.moveTo(s*64,600); x.bezierCurveTo(s*46,800,s*38,1000,s*34,1280); x.stroke(); }
     for(const s of [-1,1]){ P(x,[[s*62,586],[s*64,640,s*34,676,s*4,670],[s*14,640,s*10,614,s*6,604]]); ink(x,o.shirt,L,IN); }
+    // blouse: shadow under the collar, small buttons; jacket: soft princess seams
+    x.fillStyle=shade(o.shirt,.9); P(x,[[-40,664],[0,690],[40,664],[36,700],[0,716],[-36,700]]); x.fill();
+    x.fillStyle=shade(o.shirt,.72); for(const yy of [742,820,898]){ x.beginPath(); x.arc(0,yy,4.5,0,7); x.fill(); }
+    x.strokeStyle=shade(o.suit,.75); x.lineWidth=2.5;
+    for(const s2 of [-1,1]){ x.beginPath(); x.moveTo(s2*120,700); x.quadraticCurveTo(s2*104,860,s2*118,1080); x.stroke(); }
     if(o.necklace){ x.strokeStyle='#d9a94e'; x.lineWidth=3; x.beginPath(); x.moveTo(-30,612); x.quadraticCurveTo(0,700,30,612); x.stroke(); x.fillStyle='#e8bc5c'; x.beginPath(); x.arc(0,690,7,0,7); x.fill(); }
   }
 }
@@ -181,10 +194,12 @@ function drawEye(x,o,st,s,f,yaw){
     const g=x.createLinearGradient(0,iy-ih,0,iy+ih); g.addColorStop(0,o.iris[0]); g.addColorStop(.55,shade(o.iris[1],.8)); g.addColorStop(1,o.iris[1]);
     x.fillStyle=g; x.beginPath(); x.ellipse(ix,iy,iw,ih,0,0,7); x.fill();
     x.strokeStyle=o.iris[0]; x.lineWidth=2.5; x.stroke();
+    x.strokeStyle=shade(o.iris[1],1.25); x.lineWidth=3; x.globalAlpha=.7; x.beginPath(); x.ellipse(ix,iy,iw*.74,ih*.78,0,Math.PI*.15,Math.PI*.85); x.stroke(); x.globalAlpha=1;
     x.fillStyle=shade(o.iris[0],.6); x.beginPath(); x.ellipse(ix,iy+2,iw*.42,ih*.46,0,0,7); x.fill();
     x.fillStyle='rgba(50,30,70,.26)'; x.fillRect(ex-w,ey-eh,2*w,eh*.5);          // shadow cast by the upper lid
     x.fillStyle='#fff'; x.beginPath(); x.ellipse(ix-iw*.32,iy-ih*.4,iw*.3,ih*.2,-.3,0,7); x.fill();
-    x.globalAlpha=.8; x.beginPath(); x.arc(ix+iw*.36,iy+ih*.36,iw*.11,0,7); x.fill(); x.globalAlpha=1;
+    x.globalAlpha=.8; x.beginPath(); x.arc(ix+iw*.36,iy+ih*.36,iw*.11,0,7); x.fill();
+    x.globalAlpha=.6; x.beginPath(); x.arc(ix-iw*.05,iy-ih*.55,iw*.07,0,7); x.fill(); x.globalAlpha=1;
     x.restore();
     // upper lash line: a filled crescent, thin at the inner corner and heavier at the outer corner
     const lid=Math.max(eh,4), pts=[], ins=[];
@@ -226,8 +241,10 @@ function drawHead(x,o,st,f){
   for(const s of [-1,1]) drawEye(x,o,st,s,f,yaw);
   // nose: one small stroke; mouth: a short line, or a rounded opening while speaking
   x.strokeStyle=shade(o.skin,.66); x.lineWidth=3; x.lineCap='round'; x.beginPath(); x.moveTo(f*1.1+2,100); x.lineTo(f*1.1-4,112); x.stroke();
+  x.fillStyle=o.skinS; x.globalAlpha=.6; P(x,[[f*1.1+4,92],[f*1.1+10,112],[f*1.1-2,116]]); x.fill(); x.globalAlpha=1;
   const m=st.mouth, mx=f, my=140, mw=13+7*st.wide+6*m, mh=2+24*m;
-  if(m<.06){ x.strokeStyle=o.lip; x.lineWidth=3.5; x.beginPath(); x.moveTo(mx-14,my); x.quadraticCurveTo(mx,my+5,mx+14,my-1); x.stroke(); }
+  if(m<.06){ x.strokeStyle=o.lip; x.lineWidth=3.5; x.beginPath(); x.moveTo(mx-14,my); x.quadraticCurveTo(mx,my+5,mx+14,my-1); x.stroke();
+    x.fillStyle=o.lip; x.globalAlpha=.25; x.beginPath(); x.ellipse(mx,my+9,8,3,0,0,7); x.fill(); x.globalAlpha=1; }
   else { P(x,[[mx-mw,my-2],[mx,my-5,mx+mw,my-2],[mx+mw*.7,my+mh,mx,my+mh],[mx-mw*.7,my+mh,mx-mw,my-2]]); ink(x,'#7a2a35',shade(o.lip,.8),3);
     x.save(); x.clip(); x.fillStyle='#e27a80'; x.beginPath(); x.ellipse(mx,my+mh*.95,mw*.62,mh*.38,0,0,7); x.fill();
     if(mh>12){ x.fillStyle='#fff'; x.fillRect(mx-mw,my-6,2*mw,6); } x.restore(); }
@@ -235,20 +252,40 @@ function drawHead(x,o,st,f){
   const hf=f*.7;
   capPath(x,hf,-60); x.fillStyle=o.hair; x.fill();
   if(o.style==='bob') for(const s of [-1,1]){ x.save(); x.translate(s*150+hf*.4,-70); x.rotate(st.sway);
-      clump(x,-s*40,0,s*20,4,s*-4,300,s*26); ink(x,o.hair,L,IN); x.restore(); }
+      clump(x,-s*44,0,s*22,4,-s*34,296,s*44); ink(x,o.hair,L,IN);
+      x.strokeStyle=shade(o.hair,.62); x.lineWidth=2.2; x.beginPath(); x.moveTo(-s*6,60); x.quadraticCurveTo(s*6,170,-s*18,250); x.stroke(); x.restore(); }
   else for(const s of [-1,1]){ clump(x,s*136+hf*.4,-60,s*174+hf*.4,-40,s*150+hf*.4,30,-s*6); ink(x,o.hair,L,IN); }
   x.save(); hairClip(x,hf);
-  for(const b of o.bangs){ const [rx,tx,ty,w,bend]=b; clump(x,rx-w/2+hf*.5,-150,rx+w/2+hf*.5,-150,tx+hf,ty,bend); ink(x,o.hair,L,IN); }
+  for(const b of o.bangs){ const [rx,tx,ty,w,bend]=b;   // each clump casts a little shadow on the one behind it, so they read apart
+    clump(x,rx-w/2+hf*.5+7,-150,rx+w/2+hf*.5+7,-150,tx+hf+7,ty+6,bend); x.fillStyle=o.hairS; x.fill();
+    clump(x,rx-w/2+hf*.5,-150,rx+w/2+hf*.5,-150,tx+hf,ty,bend); ink(x,o.hair,L,IN); }
+  x.strokeStyle=shade(o.hair,.62); x.lineWidth=2.2; x.lineCap='round';
+  for(const b of o.bangs){ const [rx,tx,ty,w,bend]=b, px=tx+hf, py=ty;
+    x.beginPath(); x.moveTo(px+(rx-tx)*.18,py-26); x.quadraticCurveTo(px+(rx-tx)*.3+bend*.4,py-56,px+(rx-tx)*.42+bend*.5,py-84); x.stroke(); }
   x.restore();
   capPath(x,hf,-96); x.fillStyle=o.hair; x.fill();                                         // hide the clumps' roots
+  // a soft shadow band where the fringe falls away from the crown
+  x.save(); hairClip(x,hf); x.beginPath(); x.rect(-200,-100,400,60); x.clip(); x.fillStyle=o.hairS; x.globalAlpha=.4;
+  x.beginPath(); x.moveTo(-200,-100); for(let i=0;i<=20;i++){ const xx=-200+i*20; x.lineTo(xx,-80+5*Math.sin(i*.9)); } x.lineTo(200,-100); x.closePath(); x.fill(); x.restore();
+  // strand lines on the crown, flowing from the parting
+  x.strokeStyle=shade(o.hair,.66); x.lineWidth=2.2; x.lineCap='round';
+  x.save(); hairClip(x,hf);
+  for(const [x0,x1,y1] of [[-30,-120,-110],[-10,-70,-112],[20,110,-108],[40,150,-80]]){ x.beginPath(); x.moveTo(x0+hf*.6,-158); x.quadraticCurveTo((x0+x1)/2+hf*.6,-154,x1+hf*.5,y1); x.stroke(); }
+  if(o.swoop){ const [r0,r1,tx,ty,bend]=o.swoop;   // one wide lock that sweeps across the forehead from the parting
+    clump(x,r0+hf*.5,-150,r1+hf*.5,-150,tx+hf+8,ty+10,bend); x.fillStyle=o.hairS; x.fill();
+    clump(x,r0+hf*.5,-160,r1+hf*.5,-160,tx+hf,ty,bend); ink(x,o.hair,o.line,IN);
+    x.strokeStyle=o.hairH; x.globalAlpha=.6; x.lineWidth=5; x.beginPath(); x.moveTo((r0+r1)/2+hf*.5+20,-150); x.quadraticCurveTo((r1+tx)/2+hf+bend*.4,-120,tx+hf+50,ty-30); x.stroke(); x.globalAlpha=1;
+    x.strokeStyle=shade(o.hair,.62); x.lineWidth=2.2; x.beginPath(); x.moveTo(tx+hf+30,ty-10); x.quadraticCurveTo((r0+tx)/2+hf+20,-110,(r0+r1)/2+hf,-140); x.stroke(); }
+  x.restore();
   x.save(); capPath(x,hf,-60); x.clip(); x.globalAlpha=.5; x.fillStyle=o.hairS; x.beginPath(); x.ellipse(170+hf,-90,90,200,0,0,7); x.fill(); x.restore();
   // highlight band ("angel ring"): short tapered dashes following the head's curve
+  if(o.clip){ x.save(); x.translate(-128+hf*.5,-64); x.rotate(-.5); P(x,[[-26,-7],[26,-7],[26,7],[-26,7]]); ink(x,o.clip,o.line,3);
+    x.fillStyle='rgba(255,255,255,.55)'; x.fillRect(-20,-4,16,3); x.restore(); }
   // highlight band: three soft strokes following the curve of the head
   x.strokeStyle=o.hairH; x.lineCap='round'; x.globalAlpha=.75;
   for(const [a0,a1,lw] of [[1.3,1.42,12],[1.46,1.6,14],[1.64,1.72,10]]){ x.lineWidth=lw; x.beginPath(); x.ellipse(hf*.8,-20,140,104,0,Math.PI*a0,Math.PI*a1); x.stroke(); }
   x.globalAlpha=1;
   x.beginPath(); x.moveTo(-182+hf*.2,26); x.bezierCurveTo(-196+hf*.3,-238,196+hf*.3,-238,182+hf*.2,26); x.strokeStyle=L; x.lineWidth=OUT; x.stroke();
-  if(o.part){ x.strokeStyle=shade(o.hair,.6); x.lineWidth=IN; x.beginPath(); x.moveTo(o.part+hf*.5,-176); x.quadraticCurveTo(o.part+10+hf*.5,-140,o.part+26+hf*.5,-104); x.stroke(); }
   for(const t of (o.tufts||[])){ const [r0,r1,tx,ty]=t; clump(x,r0+hf*.3,-150,r1+hf*.3,-150,tx+hf*.3,ty,0); ink(x,o.hair,L,OUT); capPath(x,hf,-96); x.save(); x.clip(); x.fillStyle=o.hair; clump(x,r0+hf*.3,-150,r1+hf*.3,-150,tx+hf*.3,ty,0); x.fill(); x.restore(); }
 }
 
@@ -259,39 +296,44 @@ function drawAnchor(a,st){
   x.save(); x.translate(hx-f*.3,hy); x.rotate(st.roll*.8); drawBackHair(x,o,st); x.restore();
   x.save(); x.translate(512,by); drawBody(x,o,st); x.restore();
   x.save(); x.translate(512+yaw*4,by); drawNeck(x,o); x.restore();
+  x.save(); x.translate(512,by); drawArms(x,o,st); x.restore();
   x.save(); x.translate(hx,hy); x.rotate(st.roll); drawHead(x,o,st,f); x.restore();
   a.tex.needsUpdate=true;
-  drawHands(a,st);
 }
 
-// forearms and hands lying on the desk (top of this canvas = back edge of the desk, under the elbows)
-function drawHands(a,st){
-  const {hx:x,o}=a, L=o.line, S=o.shoulder, c=512, d=st.hand||0;
-  x.clearRect(0,0,HW,HH);
-  if(o.papers){ x.save(); x.translate(c+10,300); x.rotate(-.06); P(x,[[-150,-70],[150,-70],[150,90],[-150,90]]); ink(x,'#f7f5fb',L,3);
-    x.fillStyle='#cfc8dc'; for(let i=0;i<4;i++) x.fillRect(-120,-40+i*26,i===3?140:230,6); x.restore(); }
-  const arm=(s,wx,wy)=>{ const ex=c+s*(S+8), w0=54, w1=40, ang=Math.atan2(wy-0,wx-ex), nx=-Math.sin(ang), ny=Math.cos(ang);
-    P(x,[[ex+nx*w0,-10+ny*w0],[wx+nx*w1,wy+ny*w1],[wx-nx*w1,wy-ny*w1],[ex-nx*w0,-10-ny*w0]]); ink(x,o.suit,L,5);
-    x.save(); x.clip(); x.fillStyle=shade(o.suit,.84); P(x,[[ex-nx*w0,-10-ny*w0],[wx-nx*w1,wy-ny*w1],[wx,wy],[ex,-10]]); x.fill(); x.restore();
-    if(o.collar==='shirt'){ P(x,[[wx+nx*w1,wy+ny*w1],[wx+nx*w1+Math.cos(ang)*14,wy+ny*w1+Math.sin(ang)*14],[wx-nx*w1+Math.cos(ang)*14,wy-ny*w1+Math.sin(ang)*14],[wx-nx*w1,wy-ny*w1]]); ink(x,o.shirt,L,3); }
-    return ang; };
-  const hand=(hxp,hyp,ang,top)=>{ x.save(); x.translate(hxp,hyp); x.rotate(ang); x.scale(1.5,1.5);
-    P(x,[[-6,-30],[30,-34,64,-26,70,-6],[74,10,60,30,28,30],[4,32,-6,20,-6,-30]]); ink(x,o.skin,L,4);
-    x.strokeStyle=o.skinS; x.lineWidth=2.5; for(const yy of [-12,2,16]){ x.beginPath(); x.moveTo(40,yy); x.lineTo(62,yy+2); x.stroke(); }
-    if(top){ x.fillStyle=o.skinS; x.globalAlpha=.6; x.beginPath(); x.ellipse(20,24,24,6,0,0,7); x.fill(); x.globalAlpha=1; }
-    x.restore(); };
-  const lw=[c-120+d,290], rw=[c+64+d*.6,266];
-  const al=arm(-1,lw[0],lw[1]); hand(lw[0]+Math.cos(al)*14,lw[1]+Math.sin(al)*14,al,false);
-  const ar=arm(1,rw[0],rw[1]); hand(rw[0]+Math.cos(ar)*14,rw[1]+Math.sin(ar)*14,ar,true);
-  a.htex.needsUpdate=true;
+// forearms resting on the desk, seen from the front: from each elbow they come in towards the middle,
+// slightly foreshortened, and the hands rest one over the other just above the desk edge (y ~1106)
+function drawArms(x,o,st){
+  const L=o.line, S=o.shoulder, d=st.hand||0, Y=1096;
+  for(const s of [-1,1]){
+    const ex=s*(S+18), wx=s*58+d*(s>0?1:.4), wy=Y-14+(s>0?-8:0);
+    // forearm: a slightly tapering band from the elbow to the wrist, its lower edge on the desk
+    P(x,[[ex,Y-112],[ex-s*30,Y-120,wx+s*120,Y-70,wx,wy-38],[wx,wy+24],[wx+s*120,Y+16,ex,Y+18,ex+s*6,Y+20],[ex+s*34,Y-40,ex+s*20,Y-90,ex,Y-112]]);
+    ink(x,o.suit,L,OUT);
+    x.save(); x.clip(); x.fillStyle=shade(o.suit,.84); P(x,[[ex,Y-20],[wx,wy+2],[wx,wy+40],[ex,Y+40]]); x.fill(); x.restore();
+    // sleeve fold at the elbow
+    x.strokeStyle=L; x.lineWidth=IN; x.beginPath(); x.moveTo(ex-s*6,Y-76); x.quadraticCurveTo(ex-s*30,Y-60,ex-s*40,Y-30); x.stroke();
+    if(o.collar==='shirt'){ P(x,[[wx+s*6,wy-36],[wx-s*10,wy-34],[wx-s*10,wy+24],[wx+s*6,wy+24]]); ink(x,o.shirt,L,IN); }
+  }
+  // hands: the left one underneath, the right one resting on it, fingers curled towards the middle
+  const hand=(cx,cy,s,top)=>{
+    P(x,[[cx+s*40,cy-30],[cx-s*10,cy-40,cx-s*52,cy-30,cx-s*58,cy-6],[cx-s*62,cy+18,cx-s*40,cy+34,cx-s*6,cy+32],[cx+s*30,cy+30,cx+s*44,cy+10,cx+s*40,cy-30]]);
+    ink(x,o.skin,L,4);
+    x.strokeStyle=o.skinS; x.lineWidth=2.5; x.lineCap='round';
+    for(const yy of [-12,2,16]){ x.beginPath(); x.moveTo(cx-s*30,cy+yy); x.quadraticCurveTo(cx-s*48,cy+yy+2,cx-s*54,cy+yy+8); x.stroke(); }
+    x.strokeStyle=shade(o.skin,.6); x.lineWidth=2; x.beginPath(); x.moveTo(cx+s*30,cy-24); x.quadraticCurveTo(cx-s*4,cy-32,cx-s*36,cy-26); x.stroke();
+    if(top){ x.fillStyle=o.skinS; x.globalAlpha=.5; x.beginPath(); x.ellipse(cx,cy+30,34,6,0,0,7); x.fill(); x.globalAlpha=1; }
+  };
+  hand(-18+d*.4,Y-12,-1,false);
+  hand(22+d,Y-26,1,true);
 }
 
 const mia=makeAnchor({x:-1.05,skin:'#fde4d4',skinS:'#f3c4ae',line:'#4a2b2c',lip:'#a8505a',suit:'#e9806a',shirt:'#fff8f0',
-  hair:'#7b4734',hairS:'#57301f',hairH:'#b7826b',style:'bob',collar:'round',necklace:true,papers:true,
+  hair:'#7b4734',hairS:'#57301f',hairH:'#b7826b',style:'bob',collar:'round',necklace:true,clip:'#ff8a6a',
   lashT:9,flick:true,eyeW:37,eyeH:42,iris:['#4b2416','#d48b4e'],brow:'#6b3a2a',browW:4,shoulder:205,
-  bangs:[[-140,-158,4,64,-8],[-92,-116,16,62,-12],[-44,-66,10,60,-12],[2,-16,20,58,-10],[48,34,8,58,-8],[96,90,-4,60,-2],[140,148,-14,50,6]]});
+  bangs:[[-150,-160,8,74,-6],[-92,-104,-2,96,14],[-24,-12,26,104,24],[46,74,-4,104,26],[118,154,6,86,18]]});
 const ken=makeAnchor({x:1.05,skin:'#f6d7bf',skinS:'#e8b598',line:'#2f2433',lip:'#9a4a50',suit:'#2c4a86',shirt:'#f5f8fd',tie:'#ff8a3d',
-  hair:'#2f2d44',hairS:'#1d1c2c',hairH:'#61679a',style:'short',part:70,collar:'shirt',
+  hair:'#2f2d44',hairS:'#1d1c2c',hairH:'#61679a',style:'short',swoop:[10,170,-96,-20,-46],collar:'shirt',
   lashT:6,flick:false,eyeW:35,eyeH:37,iris:['#1f2550','#6f86c8'],brow:'#2a2638',browW:6.5,shoulder:225,
   bangs:[[-146,-172,-6,56,-10],[-100,-130,-2,62,-14],[-52,-86,-8,62,-16],[-4,-40,-18,62,-16],[44,8,-34,62,-14],[92,64,-52,58,-10],[140,130,-60,50,-4],[118,166,-40,40,10]],});
 
