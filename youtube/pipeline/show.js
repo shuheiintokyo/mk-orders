@@ -3,7 +3,7 @@
 // Usage: node pipeline/show.js <episode folder> [fps=30] [workers=4]
 // Needs: npm i --no-save playwright three (in youtube/), ffmpeg, and voice.py + show.py run first.
 const { chromium } = require('playwright');
-const { spawn, execFileSync } = require('child_process');
+const { spawn, spawnSync, execFileSync } = require('child_process');
 const fs = require('fs'), path = require('path'), http = require('http');
 
 const epDir = path.resolve(process.argv[2]);
@@ -78,9 +78,21 @@ async function shotFile(pg, i, s) {
   await tp.screenshot({ path: path.join(out, 'thumbnail.png') });
   await browser.close(); server.close();
   fs.writeFileSync(path.join(out, 'shots.txt'), files.map(s => `file '${s}'`).join('\n'));
+  // loudness (ep005): one-pass loudnorm landed about 1 dB low (-15.3 LUFS on ep004) because voice peaks
+  // stop it from adding gain. Now: measure the mix, add gain, a soft limiter catches the peaks, measure again
+  // and correct twice. ep005: -14.6 LUFS, true peak -1.3 dBTP after AAC.
+  const MIX = '[1:a]volume=1.0[v];[2:a]volume=1.0[m];[v][m]amix=inputs=2:duration=first:normalize=0';
+  const LIM = 'alimiter=limit=0.63:level=false:attack=5:release=50';  // about -4 dBFS: AAC and inter-sample peaks add about 2.5 dB
+  const lufs = chain => { const e = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', path.join(out, 'voice.wav'), '-i', path.join(out, 'music.wav'),
+    '-filter_complex', MIX.replace(/\[(\d):a\]/g, (m, k) => `[${k - 1}:a]`) + chain + ',ebur128', '-f', 'null', '-'], { encoding: 'utf8' }).stderr;
+    return Number(e.slice(e.lastIndexOf('Summary')).match(/I:\s+(-?[\d.]+)/)[1]); };
+  let gain = -14 - lufs('');
+  for (let i = 0; i < 2; i++) gain += -14 - lufs(`,volume=${gain.toFixed(2)}dB,${LIM}`);
+  const LN = `volume=${gain.toFixed(2)}dB,${LIM}`;
+  console.log(`loudness: +${gain.toFixed(2)} dB with limiter`);
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', path.join(out, 'shots.txt'),
     '-i', path.join(out, 'voice.wav'), '-i', path.join(out, 'music.wav'),
-    '-filter_complex', '[1:a]volume=1.0[v];[2:a]volume=1.0[m];[v][m]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11[a]',
+    '-filter_complex', `${MIX},${LN}[a]`,
     '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-movflags', '+faststart', '-shortest',
     path.join(out, 'show.mp4')]);
   files.forEach(f => fs.unlinkSync(f)); fs.unlinkSync(path.join(out, 'shots.txt'));
