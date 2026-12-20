@@ -37,6 +37,15 @@ This folder is not part of the website. `.vercelignore` keeps it out of deploys.
    to open each segment, explanation as voice-over on the slide, short reactions back at the
    desk, closing wide shot with the next-episode card. `studio.html` draws the set and the
    two vector anchors; only their mouths follow the voice, every other move is a smooth curve.
+   Anchors v4 (Dec 2026): simple modern anime faces (eyes below the middle of the head, tapered
+   lash lines, hair built from clumps with a forehead shadow and a highlight band), natural sloped
+   shoulders and arms, and forearms/hands on a second card lying on the desk so they sit at it.
+
+   Music v2 (Dec 2026, `music.py`): 80 BPM. `voice.py` starts the first line after one bar of music,
+   every line on the half-beat grid and every scene on beat 1 or 3. Each scene gets its own colour
+   (marimba arpeggio, warm pad or e-piano), a four-note signature tune plays only in the gaps, the
+   piece ends on a closing chord, and the music sits about 20 dB under the voice while someone speaks.
+   Based on the Notion research "Narration in tempo with background music: a YouTube playbook".
 
 4. **Outputs** in `episodes/<ep>/out/`: `video.mp4`, `thumbnail.png`, `en.srt`
    (upload as English captions), `ja.srt` (Japanese text, already in the picture).

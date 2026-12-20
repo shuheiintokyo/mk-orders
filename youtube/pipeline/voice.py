@@ -1,7 +1,11 @@
 """Step 1 of the render: make the narration, a soft music bed and the subtitle files.
 
 Voices come from Kokoro (open model, Apache-2.0 licence, runs free on your own
-computer). Music is generated from scratch by music.py (calm study style, ducks under the voice).
+computer). Music is generated from scratch by music.py (calm, ducks under the voice).
+
+Timing follows the music (Notion playbook "Narration in tempo with background music"):
+the first line starts after one bar of music alone, every line starts on the half-beat grid,
+every scene starts on beat 1 or 3, and the music sits about 20 dB under the voice while someone speaks.
 
 Usage: python3 voice.py <episode folder>
 Writes into <episode folder>/out/: voice.wav, music.wav, timings.json, ja.srt, en.srt
@@ -13,13 +17,14 @@ import numpy as np
 import soundfile as sf
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from music import music_track
+from music import music_track, BEAT, BAR
 
 SR = 24000
-GAP_LINE = 0.35    # pause between two lines in the same scene (seconds)
-GAP_SCENE = 0.9    # pause when the scene changes
-LEAD_IN = 0.6      # silence before the first line
-TAIL = 2.5         # silence after the last line (end card stays up)
+GAP_LINE = 0.25    # minimum pause between two lines in the same scene (seconds), then up to the next half beat
+GAP_SCENE = 0.6    # minimum pause when the scene changes, then up to the next strong beat (beat 1 or 3)
+LEAD_IN = BAR      # one bar of music alone before the first line
+TAIL_BARS = 2      # after the last line: the closing chord on the next bar, then it rings out
+MUSIC_UNDER_DB = 14  # music level where nobody speaks, below the voice; it ducks 6 dB more under speech
 
 MODEL_DIR = Path(__file__).resolve().parent.parent / ".models"
 MODEL_FILES = {
@@ -54,19 +59,21 @@ def main(ep_dir):
     out.mkdir(exist_ok=True)
     kokoro = get_models()
 
-    audio = [np.zeros(int(LEAD_IN * SR), np.float32)]
+    audio = [np.zeros(int(round(LEAD_IN * SR)), np.float32)]
     t = LEAD_IN
+    prev_end = 0.0
     scenes, ja, en, n = [], [], [], 0
     for si, scene in enumerate(ep["scenes"]):
         if si > 0:
-            audio.append(np.zeros(int(GAP_SCENE * SR), np.float32))
-            t += GAP_SCENE
-        s_start = t - (GAP_SCENE / 2 if si > 0 else LEAD_IN)
+            prev_end = t
+            t = math.ceil((t + GAP_SCENE) / (BAR / 2) - 1e-6) * (BAR / 2)   # a new scene starts on beat 1 or 3
+            audio.append(np.zeros(int(round(t * SR)) - sum(len(a) for a in audio), np.float32))
+        s_start = (prev_end + t) / 2 if si > 0 else 0.0
         lines = []
         for li, line in enumerate(scene["lines"]):
             if li > 0:
-                audio.append(np.zeros(int(GAP_LINE * SR), np.float32))
-                t += GAP_LINE
+                t = math.ceil((t + GAP_LINE) / (BEAT / 2) - 1e-6) * (BEAT / 2)   # lines start on the half-beat grid
+                audio.append(np.zeros(int(round(t * SR)) - sum(len(a) for a in audio), np.float32))
             spk = ep["speakers"][line["sp"]]
             samples, sr = kokoro.create(line["en"], voice=spk["voice"], speed=spk.get("speed", 1.0), lang="en-us")
             assert sr == SR
@@ -80,15 +87,18 @@ def main(ep_dir):
             t += dur
             print(f"  scene {si+1} line {li+1}: {dur:.1f}s")
         scenes.append({"start": round(s_start, 3), "lines": lines})
-    audio.append(np.zeros(int(TAIL * SR), np.float32))
-    total = t + TAIL
+    total = math.ceil((t + 0.2) / BAR) * BAR + TAIL_BARS * BAR
+    audio.append(np.zeros(int(round(total * SR)) - sum(len(a) for a in audio), np.float32))
     for i, s in enumerate(scenes):
         s["end"] = scenes[i + 1]["start"] if i + 1 < len(scenes) else round(total, 3)
 
     voice = np.concatenate(audio)
     sf.write(out / "voice.wav", voice, SR)
     timings = {"total": round(total, 3), "scenes": scenes}
-    sf.write(out / "music.wav", music_track(len(voice) / SR, timings, [s["kind"] for s in ep["scenes"]], SR, level_db=-33), SR)
+    spoken = np.concatenate([voice[int(l["start"] * SR):int(l["end"] * SR)] for s in scenes for l in s["lines"]])
+    voice_rms = float(np.sqrt(np.mean(spoken ** 2)))
+    music = music_track(len(voice) / SR, timings, [s["kind"] for s in ep["scenes"]], SR, clear_rms=voice_rms * 10 ** (-MUSIC_UNDER_DB / 20))
+    sf.write(out / "music.wav", music, SR)
     (out / "timings.json").write_text(json.dumps(timings, indent=1))
     (out / "ja.srt").write_text("\n".join(ja), encoding="utf-8")
     (out / "en.srt").write_text("\n".join(en), encoding="utf-8")
