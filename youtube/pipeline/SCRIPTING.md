@@ -38,7 +38,8 @@
   (check the previous episode's `end.next`), unless the facts changed; then say so in the hook.
 - Done: ep004 "What happens when a website goes down" (teased in ep003; pillar Servers & networks).
 - Done: ep005 "How a passkey replaces your password" (teased in ep004; pillar Platforms & services).
-- Planned: ep006 "How an AI image generator turns noise into a picture" (teased in ep005; pillar Generative AI in practice).
+- Done: ep006 "How an AI image generator turns noise into a picture" (teased in ep005; pillar Generative AI in practice).
+- Planned: ep007 "How a slicer turns a 3D model into printer moves" (teased in ep006; pillar Design & real printing).
 
 ## Explainer slide style (from ep002, approved by Shuhei 2026-11-29)
 - Set `"theme": "explainer"` in episode.json: navy frame, one white panel, red is the only highlight colour.
@@ -48,6 +49,8 @@
 - New kinds: `demand` (day curve vs capacity, optional `smooth_at`), `meter` (block meters that fill, cap, reset), `bars` (range bars + red span arrow).
 - `layers` (ep003): a part growing slice by slice, one slice measured with a red span, and a count (`stack_at`, `zoom_at`, `count_at`).
 - `keys` (ep005): phone with the private key, site with the padlock, a challenge travels over, gets signed, and is checked (`parts_at`, `challenge_at`, `sign_at`, `verify_at`).
+- `denoise` (ep006): a self-drawn picture appears from random static over N steps, with a step counter (`noise_at`, `steps_at`, `done_at`, `steps`).
+- Voice speeds from ep006: Mia 0.90, Ken 0.93 (were 0.95 / 0.98; see LESSONS.md).
 - Chart sign (ep003): with the explainer theme, the LED wall behind the desk shows the slide as it was at the cut, on two-shots only (close-ups looked washed out; show.js snapshots the slide panel).
 
 ## Shorts cut (ep004+)
