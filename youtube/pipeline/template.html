@@ -417,6 +417,48 @@ Object.assign(UPDATE, {
     if (s.caption) ap(q('cap'), t, T(s.caption_at)+.3, .6, 20);
   }
 });
+
+// ---- denoise (ep006): an image appears out of random noise, a little clearer each step.
+Object.assign(BUILD, {
+  denoise(s){ return `<h2 class="a" id="hd">${s.heading}<span class="ja">${s.heading_ja}</span></h2>
+    <svg id="dn" viewBox="0 0 1680 660" style="position:absolute;inset:0;width:1680px;height:660px;font-family:N"></svg>${capHTML(s)}`; }
+});
+const DN = (()=>{ // target picture on a 32x18 grid: a sun over a small house on a hill, drawn from simple shapes
+  const W = 32, H = 18, r = rnd(7), cells = [];
+  for (let y=0;y<H;y++) for (let x=0;x<W;x++){
+    let v = .93;                                                    // sky: light
+    if ((x-24)**2 + (y-4.5)**2 < 9) v = 2;                          // sun: red
+    if (y > 12 + 1.6*Math.sin(x/5)) v = .55;                        // hill
+    if (x>=9 && x<=17 && y>=8 && y<=13) v = .15;                    // house body
+    if (y>=4 && y<8 && Math.abs(x-13) <= (y-4)*1.15+.4) v = .3;     // roof
+    if (x>=12 && x<=14 && y>=11 && y<=13) v = .8;                   // door
+    cells.push({ v, n: r() });
+  }
+  return { W, H, cells };
+})();
+Object.assign(UPDATE, {
+  denoise(s, si, t){
+    ap(q('hd'), t, lineStart(si,0)); const T = k => lineStart(si, k);
+    const steps = s.steps || 20, kN = ease((t - T(s.noise_at) - .2)/.6), kS = clamp((t - T(s.steps_at) - .3)/(T(s.done_at) - T(s.steps_at) + .4));
+    const step = Math.floor(kS*steps + 1e-6), mix = (step/steps)**1.25;
+    const S = 21, X0 = 200, Y0 = 165;
+    let g = '';
+    DN.cells.forEach((c, i)=>{ const x = i % DN.W, y = Math.floor(i / DN.W);
+      const red = c.v === 2, tv = red ? .5 : c.v, v = c.n*(1-mix) + tv*mix;
+      const col = red && mix > .55 ? RED : `rgb(${Math.round(20+215*v)},${Math.round(33+205*v)},${Math.round(61+190*v)})`;
+      g += `<rect x="${X0+x*S}" y="${Y0+y*S}" width="${S-2}" height="${S-2}" rx="3" fill="${col}"/>`; });
+    g = `<g opacity="${kN}">${g}</g>`;
+    const XR = X0 + DN.W*S + 70;
+    g += `<g opacity="${kN}"><text x="${XR}" y="${Y0+40}" font-size="30" font-weight="700" fill="#6b7385">step · ステップ</text>
+      <text x="${XR}" y="${Y0+140}" font-size="110" font-weight="900" fill="${RED}">${step}<tspan font-size="56" fill="${NAVY}"> / ${steps}</tspan></text>
+      <text x="${XR}" y="${Y0+210}" font-size="30" font-weight="700" fill="${NAVY}">prompt · 指示文</text>
+      <text x="${XR}" y="${Y0+256}" font-size="34" font-weight="900" fill="${NAVY}">“a house, a red sun”</text>
+      <rect x="${XR}" y="${Y0+300}" width="${300}" height="16" rx="8" fill="#e4e7ee"/>
+      <rect x="${XR}" y="${Y0+300}" width="${300*step/steps}" height="16" rx="8" fill="${NAVY}"/></g>`;
+    q('dn').innerHTML = g;
+    if (s.caption) ap(q('cap'), t, T(s.caption_at)+.3, .6, 20);
+  }
+});
 const BADGE = { model:'Model · 模式', real:'Real data · 実データ' };
 
 

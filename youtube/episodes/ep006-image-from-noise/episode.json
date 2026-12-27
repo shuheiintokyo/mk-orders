@@ -1,0 +1,205 @@
+{
+ "id": "ep006",
+ "series": "Behind the Headlines",
+ "series_ja": "ニュースの裏側",
+ "number": 6,
+ "pillar": "Generative AI in practice",
+ "theme": "explainer",
+ "title": "How an AI image generator turns noise into a picture",
+ "title_ja": "画像生成AIは、ノイズからどう絵をつくる？",
+ "news": {
+  "headline": "December 2026: Google releases Nano Banana 3 (object-level edits, layers, transparent backgrounds); Meta releases Muse Image 2 (generation and editing that keeps the same person across turns)",
+  "source": "Google blog (Nano Banana 3, 2026-12-08); Meta newsroom (Muse Image 2, 2026-12-15/16); release trackers nocode.mba and newaimodels.org",
+  "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/",
+  "also": [
+   "https://about.fb.com/news/2026/12/introducing-muse-image-2-muse-video-2-new-ai-features/",
+   "https://www.nocode.mba/ai-release-tracker/2026/12",
+   "https://newaimodels.org/releases/2026-12"
+  ],
+  "found_in": "Web search 2026-12-27 (promised by ep005's end card)"
+ },
+ "speakers": {
+  "A": {"name": "Mia", "role": "guide", "voice": "af_heart", "speed": 0.90, "color": "#FF8A3D"},
+  "B": {"name": "Ken", "role": "curious learner", "voice": "am_michael", "speed": 0.93, "color": "#C04BD8"}
+ },
+ "scenes": [
+  {
+   "kind": "headline",
+   "chapter": "News",
+   "kicker": "This week's update · 今週のアップデート",
+   "headline": "Google and Meta release new AI image models",
+   "headline_ja": "グーグルとメタが、新しい画像生成AIを公開",
+   "twist": "…so how does an AI paint from nothing?",
+   "twist_ja": "…AIは、何もないところからどう絵を描くの？",
+   "twist_at": 3,
+   "source": "Source: Google and Meta announcements, December 2026",
+   "lines": [
+    {"sp": "A", "en": "This month, Google released a new image model called Nano Banana 3, and Meta released Muse Image 2.", "ja": "今月、グーグルは画像モデル「Nano Banana 3」を、メタは「Muse Image 2」を公開しました。"},
+    {"sp": "B", "en": "I type a sentence and get a picture. But where does the picture come from?", "ja": "文章を打つと絵が出てくる。でも、その絵はどこから来るんですか？"},
+    {"sp": "A", "en": "Most of these tools start from pure static, like a TV with no signal, and clean it up step by step.", "ja": "多くは、電波のないテレビのような砂嵐から始めて、少しずつきれいにしていきます。"},
+    {"sp": "B", "en": "From static? How does that become a picture?", "ja": "砂嵐から？どうやって絵になるんですか？"}
+   ]
+  },
+  {
+   "kind": "title",
+   "chapter": "Intro",
+   "lines": [
+    {"sp": "A", "en": "Welcome to Behind the Headlines. One news story, and the idea behind it, in about four minutes.", "ja": "「ニュースの裏側」へようこそ。ひとつのニュースと、その裏にある考え方を約4分で。"}
+   ]
+  },
+  {
+   "kind": "cards",
+   "chapter": "How it learned",
+   "badge": "model",
+   "heading": "How it learned: add noise, then undo it",
+   "heading_ja": "学び方：ノイズを足して、元に戻す",
+   "numbered": true,
+   "cards": [
+    {"icon": "eye", "title": "Take a picture", "title_ja": "画像を用意", "body": "With a caption.", "body_ja": "説明文つき", "at": 1},
+    {"icon": "spark", "title": "Add static", "title_ja": "砂嵐を足す", "body": "A little, or a lot.", "body_ja": "少し、または大量に", "at": 2},
+    {"icon": "gear", "title": "Guess it back", "title_ja": "元を当てる", "body": "Millions of times.", "body_ja": "何百万回も", "at": 3}
+   ],
+   "lines": [
+    {"sp": "B", "en": "Start simple. How does it learn this?", "ja": "まず基本から。どうやって学ぶんですか？"},
+    {"sp": "A", "en": "During training, it sees huge numbers of pictures, each with a short description.", "ja": "学習では、短い説明文がついた画像を大量に見ます。"},
+    {"sp": "A", "en": "Engineers add random static to a picture, sometimes a little, sometimes so much that nothing is left.", "ja": "画像に砂嵐を足します。少しのときも、何も見えなくなるほどのときもあります。"},
+    {"sp": "A", "en": "Then the model practises guessing which part is static, so it can take it away. Millions of times.", "ja": "そしてモデルは、どこが砂嵐かを当てて取り除く練習を、何百万回も繰り返します。"}
+   ]
+  },
+  {
+   "kind": "cards",
+   "chapter": "An analogy",
+   "badge": "model",
+   "heading": "Like a photo coming out of fog",
+   "heading_ja": "霧の中から写真が現れるように",
+   "cards": [
+    {"icon": "drop", "title": "The fog", "title_ja": "霧＝ノイズ", "body": "Random static at the start.", "body_ja": "最初はランダムな砂嵐", "at": 1},
+    {"icon": "chat", "title": "Your words", "title_ja": "言葉＝道しるべ", "body": "Say what should appear.", "body_ja": "何が現れるべきかを示す", "at": 2},
+    {"icon": "sun", "title": "Each step", "title_ja": "1ステップごと", "body": "Clears a little more.", "body_ja": "少しずつ晴れていく", "at": 3}
+   ],
+   "footer": "It learned patterns. It doesn't paste stored photos.",
+   "footer_at": 4,
+   "lines": [
+    {"sp": "B", "en": "So is it like finding a hidden picture?", "ja": "隠れた絵を見つけるような感じですか？"},
+    {"sp": "A", "en": "Picture thick fog. At the start, the image is all fog, just random static.", "ja": "濃い霧を想像してください。最初の画像は霧だけ、ランダムな砂嵐です。"},
+    {"sp": "A", "en": "Your words act like a guide. They tell the model what should appear when the fog lifts.", "ja": "あなたの言葉は道しるべ。霧が晴れたら何が現れるべきかを伝えます。"},
+    {"sp": "A", "en": "And with each step, the model clears a little more fog, in the direction your words point to.", "ja": "ステップごとに、言葉が示す方向へ、霧を少しずつ晴らしていきます。"},
+    {"sp": "B", "en": "So it isn't cutting and pasting old photos.", "ja": "昔の写真を切り貼りしているわけではないんですね。"}
+   ]
+  },
+  {
+   "kind": "denoise",
+   "chapter": "How it works",
+   "badge": "model",
+   "heading": "From static to a picture",
+   "heading_ja": "砂嵐から絵へ",
+   "steps": 20,
+   "noise_at": 1,
+   "steps_at": 2,
+   "done_at": 4,
+   "caption": "Same prompt, *new static*, a different picture",
+   "caption_ja": "同じ指示でも、砂嵐が違えば別の絵に",
+   "caption_at": 4,
+   "lines": [
+    {"sp": "B", "en": "Can you show me how the steps work?", "ja": "ステップの流れを見せてもらえますか？"},
+    {"sp": "A", "en": "Here's step zero: random static, and our prompt, a house with a red sun.", "ja": "これがステップ0。ランダムな砂嵐と、指示文「家と赤い太陽」です。"},
+    {"sp": "A", "en": "At each step, the model guesses which part is still static, and removes a bit of it.", "ja": "各ステップで、まだ砂嵐の部分を推測し、少しずつ取り除きます。"},
+    {"sp": "A", "en": "First come rough shapes and colours. The fine details arrive near the end.", "ja": "まず大まかな形と色が現れ、細かい部分は最後のほうに出てきます。"},
+    {"sp": "A", "en": "After about twenty steps, there's a picture. Start from different static, and you get a different one.", "ja": "約20ステップで絵になります。砂嵐が違えば、別の絵ができます。"}
+   ]
+  },
+  {
+   "kind": "cards",
+   "chapter": "Back to the news",
+   "badge": "real",
+   "heading": "What's new this month",
+   "heading_ja": "今月の新しさ",
+   "cards": [
+    {"icon": "pen", "title": "Edit one object", "title_ja": "1つだけ直す", "body": "Google, Nano Banana 3.", "body_ja": "グーグル", "at": 1},
+    {"icon": "layers", "title": "Layers", "title_ja": "レイヤー分け", "body": "Clear backgrounds too.", "body_ja": "透明な背景も", "at": 2},
+    {"icon": "eye", "title": "Same person", "title_ja": "同じ人物のまま", "body": "Meta, Muse Image 2.", "body_ja": "メタ", "at": 3}
+   ],
+   "lines": [
+    {"sp": "B", "en": "So back to the news. What's new in these models?", "ja": "ニュースに戻ると、新しいモデルの何が新しいんですか？"},
+    {"sp": "A", "en": "The big theme is editing. Google says Nano Banana 3 can change one object and leave the rest of the picture alone.", "ja": "大きなテーマは編集です。グーグルは、1つの物だけ変えて残りはそのままにできると説明しています。"},
+    {"sp": "A", "en": "It can also split an image into layers and make clean, transparent backgrounds.", "ja": "画像をレイヤーに分けたり、透明な背景をつくったりもできます。"},
+    {"sp": "A", "en": "And Meta says Muse Image 2 keeps the same person looking the same across several edits.", "ja": "メタは、Muse Image 2が何度編集しても同じ人物の見た目を保つとしています。"}
+   ]
+  },
+  {
+   "kind": "cards",
+   "chapter": "For makers",
+   "heading": "For makers: three habits",
+   "heading_ja": "つくる人へ：3つの習慣",
+   "cards": [
+    {"icon": "cube", "title": "Sketch, then model", "title_ja": "下絵に使う", "body": "Ideas before CAD.", "body_ja": "CADの前のアイデア出し", "at": 1},
+    {"icon": "file", "title": "Read the licence", "title_ja": "規約を読む", "body": "Some are non-commercial.", "body_ja": "商用不可のものも", "at": 2},
+    {"icon": "shield", "title": "Say it's AI", "title_ja": "AIと明記", "body": "Especially realistic images.", "body_ja": "リアルな画像は特に", "at": 3}
+   ],
+   "lines": [
+    {"sp": "B", "en": "How could a small shop like ours use this?", "ja": "私たちのような小さなお店は、どう使えますか？"},
+    {"sp": "A", "en": "It's handy for quick idea sketches before you model a part in CAD and print it.", "ja": "CADで部品をつくる前の、アイデアの下絵にぴったりです。"},
+    {"sp": "A", "en": "But read the licence. Some free models can't be used for anything you sell.", "ja": "ただし規約を確認。無料モデルの中には、販売物に使えないものもあります。"},
+    {"sp": "A", "en": "And say when an image is made by AI, especially if it looks real. On this channel, we draw every visual ourselves.", "ja": "そしてAI画像だと明記を。リアルなものは特に。このチャンネルの映像は、すべて自作です。"}
+   ]
+  },
+  {
+   "kind": "cards",
+   "chapter": "What's next",
+   "heading": "Three things to watch",
+   "heading_ja": "次に注目すべき3つのこと",
+   "numbered": true,
+   "cards": [
+    {"icon": "pen", "title": "Editing first", "title_ja": "編集が主役に", "body": "Fix, don't regenerate.", "body_ja": "作り直さず直す", "at": 1},
+    {"icon": "shield", "title": "AI labels", "title_ja": "AI表示", "body": "Hidden marks in images.", "body_ja": "画像に見えない印", "at": 2},
+    {"icon": "book", "title": "Training data", "title_ja": "学習データ", "body": "Who agreed, who gets paid.", "body_ja": "同意と対価", "at": 3}
+   ],
+   "lines": [
+    {"sp": "B", "en": "What should we watch next?", "ja": "次に注目すべき点は？"},
+    {"sp": "A", "en": "First, editing. Tools are moving from making new images to fixing the one you already have.", "ja": "ひとつ目は編集。新しく作るより、今ある画像を直す方向へ進んでいます。"},
+    {"sp": "A", "en": "Second, labels. More tools add hidden marks that say an image was made by AI.", "ja": "ふたつ目はAI表示。AI製だと示す見えない印を入れるツールが増えています。"},
+    {"sp": "A", "en": "Third, training data: which pictures were used, who agreed, and who gets paid. That debate is still open.", "ja": "みっつ目は学習データ。どの画像を使い、誰が同意し、誰に対価を払うか。議論は続いています。"}
+   ]
+  },
+  {
+   "kind": "cards",
+   "chapter": "Recap",
+   "heading": "Recap",
+   "heading_ja": "まとめ",
+   "numbered": true,
+   "cards": [
+    {"icon": "spark", "title": "Start from static", "title_ja": "砂嵐から始まる", "body": "Random noise first.", "body_ja": "最初はランダム", "at": 1},
+    {"icon": "chat", "title": "Words guide it", "title_ja": "言葉が道しるべ", "body": "Step by step.", "body_ja": "1ステップずつ", "at": 1},
+    {"icon": "pen", "title": "Now: editing", "title_ja": "今は編集", "body": "Change just one part.", "body_ja": "一部だけ変える", "at": 1}
+   ],
+   "lines": [
+    {"sp": "B", "en": "Quick recap?", "ja": "まとめると？"},
+    {"sp": "A", "en": "The model learned by removing static from pictures. To make a new one, it starts from static and clears it step by step, guided by your words.", "ja": "モデルは画像から砂嵐を取り除いて学びました。新しい絵は砂嵐から始め、言葉に導かれて少しずつ晴らしていきます。"},
+    {"sp": "B", "en": "From fog to a picture, one small step at a time.", "ja": "霧から絵へ、1ステップずつですね。"}
+   ]
+  },
+  {
+   "kind": "end",
+   "chapter": "End",
+   "next": "Next: how a slicer turns a 3D model into printer moves",
+   "next_ja": "次回：スライサーは3Dモデルをどうプリンターの動きに変える？",
+   "lines": [
+    {"sp": "A", "en": "That's Behind the Headlines, from MK Production Lab. Next time: how a slicer turns a 3D model into printer moves.", "ja": "「ニュースの裏側」でした。次回は、スライサーが3Dモデルをプリンターの動きに変える仕組みです。"}
+   ]
+  }
+ ],
+ "review": {
+  "status": "ready for Shuhei",
+  "notes": [
+   "Promise kept: ep005's end card teased AI image generation from noise.",
+   "Fact check: Google Nano Banana 3 (Google blog, 2026-12-08): object-level edits, layer separation, transparent backgrounds. Meta Muse Image 2 (Meta newsroom, 15/16 Dec 2026; trackers differ by a day, so the script says 'this month'): generation and editing with identity kept across turns. Both are attributed ('Google says', 'Meta says'). Midjourney V9 and Ideogram 4.6 Dev were left out (single source).",
+   "Technical simplifications (badge: Model): diffusion training as adding noise and learning to predict it; generation as iterative denoising guided by the prompt; ~20 steps is typical for many samplers (ranges vary); 'Details arrive near the end' is the usual coarse-to-fine behaviour. Some new models aren't pure diffusion; the hook says 'most of these tools'.",
+   "'It doesn't paste stored photos': true as a description of the mechanism; models can occasionally reproduce training images closely. The footer says 'learned patterns', and the training-data debate is named as open in 'What's next'.",
+   "Beginner: static/noise, prompt and steps explained; one analogy (fog).",
+   "Japanese: subtitles about 60 characters max; terms 砂嵐, ノイズ, 指示文, 学習データ.",
+   "Rights: the slide picture (house and sun) is drawn by our own code; no AI images used. Company names in plain text; synthetic voices disclosed.",
+   "Fairness: training-data consent is presented as an open question, without taking sides.",
+   "Pillar: Generative AI in practice (ep005 was Platforms & services). Next promised: slicers (Design & real printing)."
+  ]
+ }
+}
